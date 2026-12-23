@@ -432,6 +432,20 @@ final class TvLanguage {
       case "原作者：Kenan Salar": return "Original author: Kenan Salar";
       case "，": return ", ";
       case "）": return ")";
+      case "检查更新": return "Check for updates";
+      case "正在检查更新…": return "Checking for updates…";
+      case "已是最新版本": return "You’re up to date.";
+      case "发现新版本 ": return "New version available: ";
+      case "下载并安装": return "Download & install";
+      case "检查失败，请检查网络后重试": return "Check your connection and try again.";
+      case "正在下载 ": return "Downloading ";
+      case "正在校验安装包…": return "Verifying download…";
+      case "下载或校验失败，请重试": return "Download or verification failed. Try again.";
+      case "安装包已验证": return "Download verified.";
+      case "安装": return "Install";
+      case "请允许此应用安装更新，然后返回继续安装": return "Allow installs from Netodia TV, then return here to continue.";
+      case "继续安装": return "Continue install";
+      case "无法打开系统安装器或权限设置": return "Could not open the installer or permission settings.";
       default: return text;
     }
   }

@@ -4,7 +4,15 @@ Native Android TV frontend reusing `netodia-net` and `netodia-core` through a Ru
 The desktop Slint frontend and desktop audio engine are unchanged. Android MediaPlayer,
 AudioFocus, MediaSession and a foreground service provide playback on ARMv7 TVs.
 
-## Current TV controls (0.5.46)
+## Online updates (0.5.47 and later)
+
+Open **Settings → About → Check for updates**. Back cancels the download. Android confirms installation. The first upgrade from an older build requires sideloading.
+
+To publish an update, increment the manifest versionCode and versionName, sign with the matching TV certificate and attach the ARMv7 APK to a public GitHub release. For example, tag `v0.5.47-tv` with versionCode 89 uses `Netodia-TV-v0.5.47-tv-89-armeabi-v7a.apk`. The app selects the highest compatible code among the ten most recent releases, including previews. GitHub must report the asset size and SHA-256 digest. No VPS or deployment credentials are required.
+
+The preview signing key is public. Update authenticity depends on HTTPS and the integrity of the GitHub repository and release assets. The installer checks the package name, version and signing certificate before handing off to Android.
+
+## Current TV controls (0.5.47)
 
 - Settings → Interface → Language selects English, Simplified Chinese or the system default. Settings → About → License displays the bundled copyright notice and AGPL.
 

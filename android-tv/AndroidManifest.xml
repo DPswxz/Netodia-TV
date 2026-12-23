@@ -1,6 +1,7 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.netodia.tv" android:versionCode="88" android:versionName="0.5.46-tv">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.netodia.tv" android:versionCode="89" android:versionName="0.5.47-tv">
 <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="29"/>
 <uses-permission android:name="android.permission.INTERNET"/>
+<uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES"/>
 <uses-permission android:name="android.permission.RECORD_AUDIO"/>
 <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS"/>
 <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE"/>
@@ -11,6 +12,8 @@
 <uses-feature android:name="android.hardware.touchscreen" android:required="false"/>
 <uses-feature android:name="android.software.leanback" android:required="false"/>
 <application android:name=".TvApplication" android:requestLegacyExternalStorage="true" android:label="Netodia TV" android:theme="@android:style/Theme.Material.NoActionBar" android:allowBackup="false" android:usesCleartextTraffic="true" android:banner="@drawable/banner" android:icon="@drawable/logo">
+<provider android:name=".UpdateProvider" android:authorities="com.netodia.tv.updates"
+    android:exported="false" android:grantUriPermissions="true"/>
 <activity android:name=".MainActivity" android:exported="true" android:screenOrientation="landscape">
 <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/><category android:name="android.intent.category.LEANBACK_LAUNCHER"/></intent-filter>
 </activity>

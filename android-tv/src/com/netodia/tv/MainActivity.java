@@ -3478,7 +3478,16 @@ public class MainActivity extends Activity {
     body.setPadding(d(72), 0, d(72), d(24));
     section(tr("关于"));
     LinearLayout card = settingsCard();
-    aboutItem(card, "info", "Netodia TV", tr("版本 ") + appVersion(), "", null);
+    aboutItem(card, "info", "Netodia TV", tr("版本 ") + appVersion(), tr("检查更新"), () -> {
+      View origin = getCurrentFocus();
+      UpdateDialog dialog = new UpdateDialog(this, appVersion());
+      modal = dialog;
+      dialog.setOnDismissListener(d -> {
+        if (modal == dialog) modal = null;
+        if (!destroyed && origin != null && origin.isAttachedToWindow()) origin.requestFocus();
+      });
+      dialog.show();
+    });
     aboutItem(
         card,
         "person",

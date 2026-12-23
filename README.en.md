@@ -6,11 +6,11 @@ Netodia TV is an Android TV music player with a native Android interface and the
 
 Download the APK and SHA-256 file from [Releases](https://github.com/DPswxz/Netodia-TV/releases). Check the hash before sideloading on Android 8.0 or later with ARMv7 support. The preview signing key is public, so obtain the APK directly from this repository.
 
+From 0.5.47-tv onward, open **Settings → About → Check for updates** to download new builds from GitHub Releases, including previews. Sideload once if upgrading from an older build. If prompted, allow installs from Netodia TV, then return and select **Continue install**.
+
 Choose **Settings → Interface → Language** (设置 → 界面 → 选择首选语言) to switch between English, Simplified Chinese and the system default. Chinese locales use Simplified Chinese. Other locales use English. Song titles, lyrics and service content retain their original language.
 
 ## Changes since the fork
-
-DPswxz forked Netodia on 2026-10-28 to build Netodia TV. Netodia is a modified version of Melodia. On 2026-12-23 the TV port added English controls and updated the copyright notices.
 
 - The TV layout fits six or seven songs per page and uses large playlist covers on compact screens.
 - Use the D-pad to move, OK to select and Back to return. Hold OK on a song for playback and queue options.
@@ -21,6 +21,8 @@ DPswxz forked Netodia on 2026-10-28 to build Netodia TV. Netodia is a modified v
 See the [build guide](android-tv/README.md) and [remote tool instructions in Chinese](android-tv/tools/tv-remote/README.md). Desktop GitHub Actions builds are disabled in this fork.
 
 ## Credits and copyright
+
+Android TV port modified on 2026-10-28. See [NOTICE](NOTICE).
 
 - [Kenan Salar, Tunebirch (formerly Melodia)](https://github.com/KenanSalar/Tunebirch) wrote the original player and core.
 - [HELPMEEADICE and contributors, Netodia](https://github.com/HELPMEEADICE/Netodia) adapted the player for NetEase Cloud Music.
