@@ -1,0 +1,14 @@
+[Unit]
+Description=Sync Netodia TV releases
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=netodia-sync
+ExecStart=/usr/bin/python3 -I /usr/local/lib/netodia-update/sync.py
+TimeoutStartSec=180
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/srv/netodia-updates

@@ -17,6 +17,7 @@ import org.json.JSONObject;
 /** GitHub supplies the asset length and SHA-256. The file name carries Android's versionCode. */
 final class UpdateFeed {
   static final String REPO = "DPswxz/Netodia-TV";
+  static final String MIRROR = "https://dpswxz.com/netodia-updates/";
   static final String INDEX = "https://api.github.com/repos/" + REPO + "/releases?per_page=10";
   static final int MAX_SIZE = 100 * 1024 * 1024;
   static final Pattern NAME = Pattern.compile(
@@ -26,15 +27,29 @@ final class UpdateFeed {
   static final class Release {
     final int code, size;
     final String version, url, digest;
+    final boolean mirrored;
 
-    Release(Matcher name, JSONObject asset) throws Exception {
+    Release(JSONObject manifest) throws Exception {
+      this(validateName(manifest), manifest, true);
+    }
+
+    private static Matcher validateName(JSONObject manifest) throws Exception {
+      Matcher name = NAME.matcher(manifest.getString("apk"));
+      if (!name.matches() || !"com.netodia.tv".equals(manifest.getString("packageName"))
+          || !name.group(1).equals(manifest.getString("version"))
+          || !name.group(2).equals(String.valueOf(manifest.get("versionCode")))) throw new IOException();
+      return name;
+    }
+
+    Release(Matcher name, JSONObject asset, boolean mirrored) throws Exception {
+      this.mirrored = mirrored;
       version = name.group(1);
       code = Integer.parseInt(name.group(2));
       url = "https://github.com/" + REPO + "/releases/download/v" + version + "/" + name.group();
       long length = asset.getLong("size");
-      String hash = asset.getString("digest");
+      String hash = mirrored ? "sha256:" + asset.getString("sha256") : asset.getString("digest");
       if (length <= 0 || length > MAX_SIZE || !hash.matches("sha256:[a-f0-9]{64}")
-          || !url.equals(asset.getString("browser_download_url"))) throw new IOException();
+          || (!mirrored && !url.equals(asset.getString("browser_download_url")))) throw new IOException();
       size = (int) length;
       digest = hash.substring(7);
     }
@@ -51,7 +66,7 @@ final class UpdateFeed {
         Matcher name = NAME.matcher(asset.getString("name"));
         if (!name.matches() || !"uploaded".equals(asset.getString("state"))
             || !release.getString("tag_name").equals("v" + name.group(1))) continue;
-        Release candidate = new Release(name, asset);
+        Release candidate = new Release(name, asset, false);
         if (latest == null || candidate.code > latest.code) latest = candidate;
       }
     }
@@ -80,7 +95,7 @@ final class UpdateFeed {
         int status = connection.getResponseCode();
         if (status == 200) return connection;
         String location = connection.getHeaderField("Location");
-        if (status < 300 || status >= 400 || location == null || address.equals(INDEX))
+        if (status < 300 || status >= 400 || location == null || !address.startsWith("https://github.com/" + REPO + "/releases/download/"))
           throw new IOException("HTTP " + status);
         url = new URL(url, location);
         if (!"https".equals(url.getProtocol()) || url.getUserInfo() != null
@@ -97,25 +112,49 @@ final class UpdateFeed {
   }
 
   Release check(int installed) throws Exception {
-    HttpURLConnection connection = open(INDEX);
+    Release release;
+    try {
+      release = new Release(new JSONObject(read(MIRROR + "latest.json", 65536)));
+    } catch (Exception unavailable) {
+      ensureActive();
+      release = latest(new JSONArray(read(INDEX, 1024 * 1024)));
+    }
+    return release.code > installed ? release : null;
+  }
+
+  private String read(String url, int limit) throws Exception {
+    HttpURLConnection connection = open(url);
     try (InputStream in = connection.getInputStream()) {
       ByteArrayOutputStream data = new ByteArrayOutputStream();
       byte[] buffer = new byte[8192];
       int n;
       while ((n = in.read(buffer)) != -1) {
         ensureActive();
-        if (data.size() + n > 1024 * 1024) throw new IOException();
+        if (data.size() + n > limit) throw new IOException();
         data.write(buffer, 0, n);
       }
-      Release release = latest(new JSONArray(data.toString("UTF-8")));
-      return release.code > installed ? release : null;
+      return data.toString("UTF-8");
     } finally {
       connection.disconnect();
     }
   }
 
   void download(Release release, File file, IntConsumer progress) throws Exception {
-    HttpURLConnection connection = open(release.url);
+    if (release.mirrored) {
+      try {
+        String filename = release.url.substring(release.url.lastIndexOf('/') + 1);
+        downloadFrom(MIRROR + filename, release, file, progress);
+        return;
+      } catch (IOException unavailable) {
+        ensureActive();
+        progress.accept(0);
+      }
+    }
+    downloadFrom(release.url, release, file, progress);
+  }
+
+  private void downloadFrom(String url, Release release, File file, IntConsumer progress) throws Exception {
+    HttpURLConnection connection = open(url);
     try (InputStream in = connection.getInputStream()) {
       copy(release, in, file, progress);
     } finally {

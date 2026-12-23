@@ -6,7 +6,7 @@
 
 下载 [Android TV 预览版](https://github.com/DPswxz/Netodia-TV/releases)。适用于 Android 8.0 及以上、支持 ARMv7 的设备。预览签名密钥已公开，请从本仓库下载并核对 SHA-256。
 
-从 0.5.47-tv 起，在 **设置 → 关于 → 检查更新** 中可从 GitHub Releases 下载新版（含预览版）。旧版需先手动覆盖安装一次。首次更新时，按电视提示允许 Netodia TV 安装应用，返回后选择「继续安装」。
+从 0.5.47-tv 起，在 **设置 → 关于 → 检查更新** 中可下载新版（含预览版）。0.5.48-tv 起优先从 dpswxz.com 下载，连接失败时使用 GitHub Releases。旧版需先手动覆盖安装一次。首次更新时，按电视提示允许 Netodia TV 安装应用，返回后选择「继续安装」。
 
 在 **设置 → 界面 → 选择首选语言** 中可选择跟随系统、简体中文或 English。跟随系统时，中文系统显示简体中文，其他系统显示英文。
 
@@ -48,7 +48,7 @@ Netodia TV is an Android TV music player with a native Android interface and the
 
 Download the APK and SHA-256 file from [Releases](https://github.com/DPswxz/Netodia-TV/releases). Check the hash before sideloading on Android 8.0 or later with ARMv7 support. The preview signing key is public, so obtain the APK directly from this repository.
 
-From 0.5.47-tv onward, open **Settings → About → Check for updates** to download new builds from GitHub Releases, including previews. Sideload once if upgrading from an older build. If prompted, allow installs from Netodia TV, then return and select **Continue install**.
+From 0.5.47-tv onward, open **Settings → About → Check for updates** to download new builds, including previews. Starting with 0.5.48-tv, updates use dpswxz.com first and fall back to GitHub Releases. Sideload once if upgrading from an older build. If prompted, allow installs from Netodia TV, then return and select **Continue install**.
 
 Choose **Settings → Interface → Language** (设置 → 界面 → 选择首选语言) to switch between English, Simplified Chinese and the system default. Chinese locales use Simplified Chinese. Other locales use English. Song titles, lyrics and service content retain their original language.
 

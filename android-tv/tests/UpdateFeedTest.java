@@ -30,6 +30,15 @@ public final class UpdateFeedTest {
 
   public static void main(String[] args) throws Exception {
     UpdateFeed feed = new UpdateFeed();
+    JSONObject manifest = new JSONObject().put("packageName", "com.netodia.tv")
+        .put("version", "0.5.47-tv").put("versionCode", 89).put("size", 3)
+        .put("apk", "Netodia-TV-v0.5.47-tv-89-armeabi-v7a.apk")
+        .put("sha256", "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad");
+    if (!new UpdateFeed.Release(manifest).mirrored) throw new AssertionError();
+    for (String key : new String[]{"packageName", "version", "versionCode", "apk", "sha256"}) {
+      JSONObject invalid = new JSONObject(manifest.toString()).put(key, "../invalid");
+      reject(() -> new UpdateFeed.Release(invalid));
+    }
     UpdateFeed.Release update = UpdateFeed.latest(new JSONArray().put(release(89))
         .put(release(99).put("draft", true)).put(release(88)));
     if (update.code != 89) throw new AssertionError();

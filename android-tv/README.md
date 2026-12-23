@@ -8,11 +8,13 @@ AudioFocus, MediaSession and a foreground service provide playback on ARMv7 TVs.
 
 Open **Settings → About → Check for updates**. Back cancels the download. Android confirms installation. The first upgrade from an older build requires sideloading.
 
-To publish an update, increment the manifest versionCode and versionName, sign with the matching TV certificate and attach the ARMv7 APK to a public GitHub release. For example, tag `v0.5.47-tv` with versionCode 89 uses `Netodia-TV-v0.5.47-tv-89-armeabi-v7a.apk`. The app selects the highest compatible code among the ten most recent releases, including previews. GitHub must report the asset size and SHA-256 digest. No VPS or deployment credentials are required.
+To publish an update, increment the manifest versionCode and versionName, sign with the matching TV certificate and attach the ARMv7 APK to a public GitHub release. For example, tag `v0.5.47-tv` with versionCode 89 uses `Netodia-TV-v0.5.47-tv-89-armeabi-v7a.apk`. The app selects the highest compatible code among the ten most recent releases, including previews. GitHub must report the asset size and SHA-256 digest. Version 0.5.47-tv reads GitHub directly. From 0.5.48-tv, the app reads [latest.json](https://dpswxz.com/netodia-updates/latest.json) and downloads from the same HTTPS directory. If the manifest is unavailable or invalid, the app queries GitHub Releases. If a mirrored APK fails to download or its digest mismatches, the app retries the same file from GitHub against the expected digest.
 
-The preview signing key is public. Update authenticity depends on HTTPS and the integrity of the GitHub repository and release assets. The installer checks the package name, version and signing certificate before handing off to Android.
+The [mirror service](updates/) runs as netodia-sync every five minutes using Python 3.11 and systemd. It verifies size and GitHub SHA-256 before replacing the public manifest and retains the previous APK. No GitHub credentials are needed. Run `systemctl start netodia-update.service` to sync immediately, or `journalctl -u netodia-update.service` to inspect failures.
 
-## Current TV controls (0.5.47)
+The preview signing key is public. Update authenticity depends on HTTPS and the integrity of the mirror, GitHub repository and release assets. The installer checks the package name, version and signing certificate before handing off to Android.
+
+## Current TV controls (0.5.48)
 
 - Settings → Interface → Language selects English, Simplified Chinese or the system default. Settings → About → License displays the bundled copyright notice and AGPL.
 
