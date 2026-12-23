@@ -1,5 +1,7 @@
 package com.netodia.tv;
 
+import static com.netodia.tv.TvLanguage.tr;
+
 import static com.netodia.tv.TvUi.*;
 
 import android.app.Activity;
@@ -73,7 +75,7 @@ final class QueueSheet {
     panel.addView(header, lp(-1, 60));
     LinearLayout title = column(host);
     header.addView(title, new LinearLayout.LayoutParams(0, -2, 1));
-    TextView name = text(host, "队列", 20, TEXT);
+    TextView name = text(host, tr("队列"), 20, TEXT);
     heading(name);
     title.addView(name);
     count = text(host, "", 14, MUTED);
@@ -81,7 +83,7 @@ final class QueueSheet {
     clearButton =
         button(
             host,
-            "清空队列",
+            tr("清空队列"),
             () -> {
               if (selected.isEmpty()) {
                 clear.run();
@@ -98,7 +100,7 @@ final class QueueSheet {
     clearButton.setPadding(d(12), 0, d(12), 0);
     clearButton.setBackground(focus(host, true));
     header.addView(clearButton, lp(94, 36));
-    Button close = icon("close", "关闭队列", this::dismiss);
+    Button close = icon("close", tr("关闭队列"), this::dismiss);
     header.addView(close, lp(32, 36));
     View line = new View(host);
     line.setBackgroundColor(BORDER);
@@ -234,10 +236,10 @@ final class QueueSheet {
     rows.removeAllViews();
     tracks.clear();
     focusedPart = null;
-    setText(count, player.queue().length() + " 首曲目");
-    setText(clearButton, selected.isEmpty() ? "清空队列" : "移除选中(" + selected.size() + ")");
+    setText(count, player.queue().length() + tr(" 首曲目"));
+    setText(clearButton, selected.isEmpty() ? tr("清空队列") : tr("移除选中(") + selected.size() + ")");
     if (player.queue().length() == 0) {
-      TextView empty = text(host, "播放队列为空", 18, MUTED);
+      TextView empty = text(host, tr("播放队列为空"), 18, MUTED);
       empty.setGravity(Gravity.CENTER);
       empty.setPadding(0, d(50), 0, 0);
       rows.addView(empty);
@@ -277,13 +279,13 @@ final class QueueSheet {
       SelectionMarker select = new SelectionMarker(at);
       select.setFocusableInTouchMode(true);
       select.setId(View.generateViewId());
-      select.setContentDescription("选择 " + song.optString("name"));
+      select.setContentDescription(tr("选择 ") + song.optString("name"));
       select.setOnClickListener(v -> {
         // Selection changes no queue data: keep this view and scroll position intact.
         select.requestFocus();
         focusedPart = select;
         if (!selected.add(at)) selected.remove(at);
-        setText(clearButton, selected.isEmpty() ? "清空队列" : "移除选中(" + selected.size() + ")");
+        setText(clearButton, selected.isEmpty() ? tr("清空队列") : tr("移除选中(") + selected.size() + ")");
         refreshFocusActions();
         select.sendAccessibilityEvent(android.view.accessibility.AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED);
       });
@@ -300,7 +302,7 @@ final class QueueSheet {
       mainSong.setFocusable(true);
       mainSong.setId(View.generateViewId());
       mainSong.setTag("track:" + i);
-      mainSong.setContentDescription((i + 1) + "，" + song.optString("name"));
+      mainSong.setContentDescription((i + 1) + tr("，") + song.optString("name"));
       mainSong.setBackgroundColor(Color.TRANSPARENT);
       TextView name = text(host, song.optString("name"), 16, active ? ACCENT : TEXT);
       name.setSingleLine();
@@ -312,7 +314,7 @@ final class QueueSheet {
       Button favorite =
           icon(
               "favorite",
-              "喜欢 " + song.optString("name"),
+              tr("喜欢 ") + song.optString("name"),
               () -> {
                 like.accept(song);
                 lastRevision = -1;
@@ -322,7 +324,7 @@ final class QueueSheet {
       favorite.setTypeface(MusicData.favorite(host, song) ? TvUi.filled : TvUi.symbols);
       favorite.setTag("favorite:" + i);
       item.addView(favorite, lp(29, 36));
-      Button remove = icon("close", "移除 " + song.optString("name"), () -> player.remove(at));
+      Button remove = icon("close", tr("移除 ") + song.optString("name"), () -> player.remove(at));
       remove.setTag("remove:" + i);
       item.addView(remove, lp(29, 36));
       mainSong.setOnClickListener(v -> player.playIndex(at));

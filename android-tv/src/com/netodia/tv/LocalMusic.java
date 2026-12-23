@@ -1,5 +1,7 @@
 package com.netodia.tv;
 
+import static com.netodia.tv.TvLanguage.tr;
+
 import android.content.ContentUris;
 import android.content.Context;
 import android.database.Cursor;
@@ -97,7 +99,7 @@ final class LocalMusic {
     JSONArray roots = new JSONArray();
     java.util.HashSet<String> seen = new java.util.HashSet<>();
     File primary = android.os.Environment.getExternalStorageDirectory();
-    addRoot(roots, seen, primary, "电视存储");
+    addRoot(roots, seen, primary, tr("电视存储"));
     if (android.os.Build.VERSION.SDK_INT >= 30) {
       android.os.storage.StorageManager storage = (android.os.storage.StorageManager) context.getSystemService(Context.STORAGE_SERVICE);
       if (storage != null) for (android.os.storage.StorageVolume volume : storage.getStorageVolumes())
@@ -120,10 +122,10 @@ final class LocalMusic {
   static JSONArray folder(String path) throws Exception {
     File folder = new File(path).getCanonicalFile();
     if (!folder.getPath().equals("/storage") && !folder.getPath().startsWith("/storage/"))
-      throw new Exception("请选择电视存储或 USB 存储");
+      throw new Exception(tr("请选择电视存储或 USB 存储"));
     File[] entries =
         folder.listFiles(f -> !f.isHidden() && (f.isDirectory() || audio(f.getName())));
-    if (entries == null) throw new Exception("无法读取此目录，请检查存储权限");
+    if (entries == null) throw new Exception(tr("无法读取此目录，请检查存储权限"));
     Arrays.sort(
         entries,
         Comparator.<File, Boolean>comparing(f -> !f.isDirectory())
@@ -143,7 +145,7 @@ final class LocalMusic {
               "id",
               -Math.abs((long) f.getAbsolutePath().hashCode()),
               "ar",
-              new JSONArray().put(Backend.json("name", "本地音乐")),
+              new JSONArray().put(Backend.json("name", tr("本地音乐"))),
               "al",
               Backend.json("name", folder.getName()),
               "dt",

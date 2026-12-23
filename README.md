@@ -1,10 +1,18 @@
 # Netodia TV
 
+[English](README.en.md)
+
+下载 [Android TV 预览版](https://github.com/DPswxz/Netodia-TV/releases)。适用于 Android 8.0 及以上、支持 ARMv7 的设备。预览签名密钥已公开，请从本仓库下载并核对 SHA-256。
+
+在 **设置 → 界面 → 选择首选语言** 中可选择跟随系统、简体中文或 English。跟随系统时，中文系统显示简体中文，其他系统显示英文。
+
 基于 [Netodia](https://github.com/HELPMEEADICE/Netodia) 的 Android TV 移植版，保留原项目源码与署名，电视端使用原生 Android 界面，复用 Rust 网络和核心模块。
 
 ## 相比原版修改了什么
 
-- **电视界面**：适配远距离阅读，调整侧边栏、歌单、收藏、最近播放及设置布局，歌曲列表每页显示六首。
+DPswxz 于 2026-10-28 从 Netodia 分支开发电视版，2026-12-23 增加英文界面并更新版权声明。Netodia 是 Melodia 的修改版。
+
+- **电视界面**：适配远距离阅读，调整侧边栏、歌单、收藏、最近播放及设置布局，歌曲列表按可用空间显示六至七首。
 - **遥控器操作**：补齐方向键、确定、返回的焦点导航，支持队列多选、翻页、弹出菜单和播放控制。
 - **歌词体验**：进入歌词区定位当前句并跟随播放；手动浏览后，空闲五秒恢复跟随。
 - **Android 播放与平台适配**：使用 Android 播放器、后台服务和媒体会话；替换桌面相关集成，隐藏电视端不可用的选项。
@@ -15,7 +23,15 @@
 ## 来源与署名
 
 - **Netodia 原项目 / 网易云音乐适配**：[HELPMEEADICE / Netodia](https://github.com/HELPMEEADICE/Netodia)
-- **原始播放器与 UI 框架**：[Kenan Salar / Melodia](https://github.com/KenanSalar/Melodia)
+- **原作者及 Rust 核心来源**：[Kenan Salar / Tunebirch（原 Melodia）](https://github.com/KenanSalar/Tunebirch)
 - **Android TV 移植与维护**：[DPswxz / Netodia-TV](https://github.com/DPswxz/Netodia-TV)
+
+```text
+Copyright (C) 2026 Kenan Salar (Melodia, now Tunebirch)
+Copyright (C) 2026 HELPMEEADICE and contributors (Netodia)
+Copyright (C) 2026 DPswxz (Netodia TV)
+```
+
+本软件按 GNU AGPL 第 3 版或任何后续版本发布，不提供任何担保。详见 [版权声明](NOTICE)。
 
 许可证：[AGPL-3.0-or-later](LICENSE)。第三方组件许可见 [licenses/](licenses/)。

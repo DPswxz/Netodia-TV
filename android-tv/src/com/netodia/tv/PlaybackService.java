@@ -1,5 +1,7 @@
 package com.netodia.tv;
 
+import static com.netodia.tv.TvLanguage.tr;
+
 import android.app.*;
 import android.content.*;
 import android.media.*;
@@ -120,7 +122,7 @@ public class PlaybackService extends Service {
     session.setActive(true);
     ((NotificationManager) getSystemService(NOTIFICATION_SERVICE))
         .createNotificationChannel(
-            new NotificationChannel("playback", "音乐播放", NotificationManager.IMPORTANCE_LOW));
+            new NotificationChannel("playback", tr("音乐播放"), NotificationManager.IMPORTANCE_LOW));
     publish(true);
     main.post(tick);
   }
@@ -155,7 +157,7 @@ public class PlaybackService extends Service {
   }
 
   public String title() {
-    return hasSong() ? song().optString("name", "未知歌曲") : "选择音乐，开始聆听";
+    return hasSong() ? song().optString("name", tr("未知歌曲")) : tr("选择音乐，开始聆听");
   }
 
   public int mode() {
@@ -163,7 +165,7 @@ public class PlaybackService extends Service {
   }
 
   public String modeLabel() {
-    return new String[] {"列表循环", "单曲循环", "随机播放"}[mode()];
+    return new String[] {tr("列表循环"), tr("单曲循环"), tr("随机播放")}[mode()];
   }
 
   public void setMode(int mode) {
@@ -193,7 +195,7 @@ public class PlaybackService extends Service {
           if (token != roamingGeneration || instance != this) return;
           loading = false;
           if (failure != null || !(data instanceof JSONArray) || ((JSONArray) data).length() == 0) {
-            error = failure != null ? failure : "暂无可播放的漫游歌曲，请先收藏音乐或稍后重试";
+            error = failure != null ? failure : tr("暂无可播放的漫游歌曲，请先收藏音乐或稍后重试");
             changed();
             return;
           }
@@ -388,7 +390,7 @@ public class PlaybackService extends Service {
               if (audio.requestAudioFocus(focus) == AudioManager.AUDIOFOCUS_REQUEST_GRANTED) {
                 p.start();
                 applySpeed();
-              } else error = "其他应用正在使用音频，请按播放重试";
+              } else error = tr("其他应用正在使用音频，请按播放重试");
             }
             if (playing()) MusicData.rememberPlay(this, song());
             publish(true);
@@ -410,7 +412,7 @@ public class PlaybackService extends Service {
           });
       player.setOnErrorListener(
           (p, what, extra) -> {
-            if (token == generation) fail("播放失败，请重试或切换下一首（" + what + " / " + extra + "）");
+            if (token == generation) fail(tr("播放失败，请重试或切换下一首（") + what + " / " + extra + tr("）"));
             return true;
           });
       if (uri.startsWith("content:") || uri.startsWith("file:"))
@@ -418,7 +420,7 @@ public class PlaybackService extends Service {
       else player.setDataSource(uri);
       player.prepareAsync();
     } catch (Exception e) {
-      fail("无法打开这首歌曲，请检查文件或网络");
+      fail(tr("无法打开这首歌曲，请检查文件或网络"));
     }
   }
 
@@ -506,7 +508,7 @@ public class PlaybackService extends Service {
         applySpeed();
       }
     } catch (IllegalStateException e) {
-      error = "播放状态异常，请重新选择歌曲";
+      error = tr("播放状态异常，请重新选择歌曲");
     }
     publish(true);
     changed();
@@ -555,7 +557,7 @@ public class PlaybackService extends Service {
       if (!playing) player.pause();
       return true;
     } catch (RuntimeException e) {
-      error = "当前音频输出不支持此播放速度";
+      error = tr("当前音频输出不支持此播放速度");
       return false;
     }
   }
@@ -577,7 +579,7 @@ public class PlaybackService extends Service {
       }
       equalizer.setEnabled(prefs.getBoolean("eq_enabled", false));
     } catch (RuntimeException e) {
-      if (prefs.getBoolean("eq_enabled", false)) error = "此电视的音频输出不支持均衡器";
+      if (prefs.getBoolean("eq_enabled", false)) error = tr("此电视的音频输出不支持均衡器");
     }
   }
 
@@ -646,7 +648,7 @@ public class PlaybackService extends Service {
     Notification.Builder n =
         new Notification.Builder(this, "playback")
             .setContentTitle(title())
-            .setContentText(loading ? "正在加载…" : playing ? MusicData.artist(song()) : "已暂停")
+            .setContentText(loading ? tr("正在加载…") : playing ? MusicData.artist(song()) : tr("已暂停"))
             .setSmallIcon(android.R.drawable.ic_media_play)
             .setContentIntent(pending)
             .setOngoing(playing || loading)
@@ -654,12 +656,12 @@ public class PlaybackService extends Service {
                 new Notification.MediaStyle()
                     .setMediaSession(session.getSessionToken())
                     .setShowActionsInCompactView(0, 1, 2));
-    n.addAction(android.R.drawable.ic_media_previous, "上一首", command("previous"));
+    n.addAction(android.R.drawable.ic_media_previous, tr("上一首"), command("previous"));
     n.addAction(
         playing ? android.R.drawable.ic_media_pause : android.R.drawable.ic_media_play,
-        playing ? "暂停" : "播放",
+        playing ? tr("暂停") : tr("播放"),
         command("toggle"));
-    n.addAction(android.R.drawable.ic_media_next, "下一首", command("next"));
+    n.addAction(android.R.drawable.ic_media_next, tr("下一首"), command("next"));
     startForeground(1, n.build());
   }
 

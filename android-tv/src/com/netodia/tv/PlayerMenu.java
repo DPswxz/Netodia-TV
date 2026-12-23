@@ -1,5 +1,7 @@
 package com.netodia.tv;
 
+import static com.netodia.tv.TvLanguage.tr;
+
 import static com.netodia.tv.TvUi.*;
 
 import android.app.*;
@@ -38,18 +40,18 @@ final class PlayerMenu {
     LinearLayout panel = panel();
     main.setContentView(panel);
     String[] icons = {"speed", "bedtime", "graphic_eq", "graphic_eq"};
-    String[] names = {"速度", "睡眠定时器", "均衡器", "音质选择"};
+    String[] names = {tr("速度"), tr("睡眠定时器"), tr("均衡器"), tr("音质选择")};
     android.content.SharedPreferences prefs = host.getSharedPreferences("music", 0);
-    String sleep = player.stopAtEnd ? "曲目结束时" : player.sleepDeadline > 0 ? "已开启" : "关";
+    String sleep = player.stopAtEnd ? tr("曲目结束时") : player.sleepDeadline > 0 ? tr("已开启") : tr("关");
     String quality = prefs.getString("quality", "exhigh");
     String qualityLabel =
         quality.equals("standard")
-            ? "标准"
+            ? tr("标准")
             : quality.equals("higher")
-                ? "较高"
-                : quality.equals("lossless") ? "无损" : quality.equals("hires") ? "Hi-Res" : "极高";
+                ? tr("较高")
+                : quality.equals("lossless") ? tr("无损") : quality.equals("hires") ? "Hi-Res" : tr("极高");
     String[] values = {
-      player.speed() + "x", sleep, prefs.getBoolean("eq_enabled", false) ? "开" : "关", qualityLabel
+      player.speed() + "x", sleep, prefs.getBoolean("eq_enabled", false) ? tr("开") : tr("关"), qualityLabel
     };
     for (int i = 0; i < names.length; i++) {
       final int at = i;
@@ -66,7 +68,7 @@ final class PlayerMenu {
       row.addView(glyph(host, "chevron_left", 22, MUTED), lp(24, 28));
       panel.addView(row, lp(-1, 44));
       rows.add(row);
-      row.setContentDescription(names[i] + "，" + values[i]);
+      row.setContentDescription(names[i] + tr("，") + values[i]);
       row.setOnClickListener(v -> open(at));
       row.setOnKeyListener(
           (v, key, event) -> {
@@ -148,7 +150,7 @@ final class PlayerMenu {
     if (child != null && child.isShowing()) child.dismiss();
     if (index == 0) {
       choices(
-          "速度",
+          tr("速度"),
           new String[] {"0.5x", "0.75x", "1x", "1.25x", "1.5x", "2x"},
           at -> player.speed(new float[] {.5f, .75f, 1f, 1.25f, 1.5f, 2f}[at]));
     } else if (index == 1) sleepMenu();
@@ -157,8 +159,8 @@ final class PlayerMenu {
       equalizer.run();
     } else
       choices(
-          "音质选择",
-          new String[] {"标准", "较高", "极高", "无损", "Hi-Res"},
+          tr("音质选择"),
+          new String[] {tr("标准"), tr("较高"), tr("极高"), tr("无损"), "Hi-Res"},
           at ->
               host.getSharedPreferences("music", 0)
                   .edit()
@@ -193,7 +195,7 @@ final class PlayerMenu {
     child.setContentView(panel);
     child.setOnDismissListener(
         v -> {
-          if (main.isShowing()) rows.get(title.equals("速度") ? 0 : rows.size() - 1).requestFocus();
+          if (main.isShowing()) rows.get(title.equals(tr("速度")) ? 0 : rows.size() - 1).requestFocus();
         });
     child.show();
     place(child, d(180), d(labels.length * 42 + 12), bounds.right - d(434));
@@ -203,7 +205,7 @@ final class PlayerMenu {
   private void sleepMenu() {
     child = dialog();
     LinearLayout panel = panel();
-    String[] values = {"关", "15 分钟", "30 分钟", "45 分钟", "60 分钟", "90 分钟", "曲目结束时"};
+    String[] values = {tr("关"), tr("15 分钟"), tr("30 分钟"), tr("45 分钟"), tr("60 分钟"), tr("90 分钟"), tr("曲目结束时")};
     int[] minutes = {0, 15, 30, 45, 60, 90};
     for (int i = 0; i < values.length; i++) {
       final int at = i;
@@ -256,7 +258,7 @@ final class PlayerMenu {
     Button start =
         button(
             host,
-            "开始",
+            tr("开始"),
             () -> {
               player.sleep(customMinutes);
               dismiss();

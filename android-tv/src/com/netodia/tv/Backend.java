@@ -1,5 +1,7 @@
 package com.netodia.tv;
 
+import static com.netodia.tv.TvLanguage.tr;
+
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.os.Handler;
@@ -68,7 +70,7 @@ final class Backend {
 
   private Object raw(String operation, JSONObject input) throws Exception {
     JSONObject reply = new JSONObject(Native.call(operation, input.toString()));
-    if (!reply.optBoolean("ok")) throw new Exception(reply.optString("error", "请求失败"));
+    if (!reply.optBoolean("ok")) throw new Exception(reply.optString("error", tr("请求失败")));
     return reply.get("data");
   }
 
@@ -100,7 +102,7 @@ final class Backend {
               }
             } finally { lock.unlock(); }
           } catch (Exception e) {
-            error = e.getMessage() == null ? "请求失败，请重试" : e.getMessage();
+            error = e.getMessage() == null ? tr("请求失败，请重试") : e.getMessage();
           }
           Diagnostics.record(appContext,"request "+operation+" "+(error==null?"ok":"failed")+" "+(android.os.SystemClock.elapsedRealtime()-started)+"ms",error==null);
           Object result = value;
@@ -151,7 +153,7 @@ final class Backend {
           storeAccount(id, nickname, (JSONObject) raw("session", json()));
         }
         finally { accountLock.writeLock().unlock(); }
-      } catch (Exception failed) { error = "无法保存账号登录状态"; }
+      } catch (Exception failed) { error = tr("无法保存账号登录状态"); }
       String result = error;
       main.post(() -> callback.done(json("userId", id, "nickname", nickname), result));
     });
@@ -193,7 +195,7 @@ final class Backend {
             throw expired;
           }
         } finally { accountLock.writeLock().unlock(); }
-      } catch (Exception failed) { error = "切换失败，登录状态可能已过期，请重新添加此账号"; }
+      } catch (Exception failed) { error = tr("切换失败，登录状态可能已过期，请重新添加此账号"); }
       JSONObject result = account; String failure = error;
       main.post(() -> callback.done(result, failure));
     });

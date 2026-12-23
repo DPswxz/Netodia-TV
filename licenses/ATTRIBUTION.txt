@@ -1,27 +1,16 @@
-Third-party software bundled with Netodia
-=========================================
+Third-party software in the Netodia TV source tree
+=================================================
 
-Netodia links the work below into its executable -- the fonts
-are compiled in rather than loaded from disk, the winit fork is built from this
-tree rather than fetched from crates.io, and some crates fetched from crates.io
-ask something of whoever ships a binary containing them -- so every artifact we
-ship (tarball, AppImage, RPM, DEB and MSI) is a distribution of it. The full
-license text for each sits beside this file, except where an entry says there is
-none to ship.
+The Android TV APK includes a native Android interface, fonts and a Rust
+library built from netodia-android, netodia-core and netodia-net. This
+inventory also covers desktop components that are absent from the APK.
+References to desktop playback, UI and packaging describe that build only.
 
-Melodia's own license (AGPL-3.0-or-later) ships with this package as LICENSE
-and covers none of the software below.
-
-The "Files" lists give each component's path in the source repository, which is
-what identifies it -- the fonts, the mark and the fork are inside the binary,
-not installed. A crate has no such path; the entry names its version instead,
-and Cargo.lock is what pins it.
-
-Debian packages carry a fuller machine-readable version of this at
-/usr/share/doc/melodia/copyright; the two are kept in step by
-the_debian_copyright_quotes_the_licences_it_ships, in
-crates/netodia/tests/packaging.rs.
-
+See assets/NOTICE for project copyrights and assets/LICENSE for the GNU
+AGPL. Third-party notices and license texts are in assets/licenses/.
+Source paths below are relative to the repository root. Cargo.lock records
+Rust dependency versions. The original Melodia project is now Tunebirch:
+https://github.com/KenanSalar/Tunebirch
 
 Vazirmatn
 ---------
@@ -177,7 +166,7 @@ Licensed under the Mozilla Public License, Version 2.0 -- full text in
 MPL-2.0.txt.
 
 Sixteen crates from one project: the core, the container readers and the
-decoders. They decode every audio file Melodia plays. MPL-2.0 section 3.2 asks
+decoders. They decode every audio file the desktop player plays. MPL-2.0 section 3.2 asks
 that recipients of the executable be told the covered source is available under
 that license and be given a copy of it, which is what this entry and MPL-2.0.txt
 are.
@@ -193,7 +182,7 @@ https://github.com/Theta-Dev/kakasi
 Licensed under the GNU General Public License, Version 3 -- full text in
 GPL-3.0.txt.
 
-It romanizes Japanese lyrics. Melodia is AGPL-3.0-or-later, and GPLv3 section 13
+It romanizes Japanese lyrics. the desktop player is AGPL-3.0-or-later, and GPLv3 section 13
 is what permits the combination. The combined work is conveyed under the AGPL;
 this component remains under the GPL.
 
@@ -209,7 +198,7 @@ Licensed under the Mozilla Public License, Version 2.0 -- full text in
 MPL-2.0.txt, the same copy Symphonia above is under.
 
 A three-function extension trait, reached transitively through `dirs`, which is
-how Melodia finds the user's home and data directories. Listed for its license
+how the desktop player finds the user's home and data directories. Listed for its license
 rather than its size.
 
 Files: none in this repository -- linked from crates.io at build time.
@@ -282,7 +271,7 @@ Files: none in this repository -- linked from crates.io at build time.
 
 Rust dependencies
 -----------------
-Everything else Melodia links is an unmodified crate resolved from crates.io and
+Everything else the desktop player links is an unmodified crate resolved from crates.io and
 pinned in Cargo.lock, under permissive terms and predominantly MIT and
 Apache-2.0. Those are not listed here individually: they are redistributed
 unmodified and their own license files travel in the published crates, where

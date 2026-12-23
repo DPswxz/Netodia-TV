@@ -1,5 +1,7 @@
 package com.netodia.tv;
 
+import static com.netodia.tv.TvLanguage.tr;
+
 import android.content.*;
 import android.os.Build;
 import android.os.Environment;
@@ -63,7 +65,7 @@ final class Diagnostics {
       return new String(
           java.nio.file.Files.readAllBytes(file(context).toPath()), StandardCharsets.UTF_8);
     } catch (IOException e) {
-      return "暂无日志。";
+      return tr("暂无日志。");
     }
   }
 
@@ -119,10 +121,10 @@ final class Diagnostics {
       values.put(MediaStore.Downloads.IS_PENDING, 1);
       android.net.Uri uri =
           context.getContentResolver().insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values);
-      if (uri == null) throw new IOException("无法创建诊断报告");
+      if (uri == null) throw new IOException(tr("无法创建诊断报告"));
       try {
         try (OutputStream out = context.getContentResolver().openOutputStream(uri)) {
-          if (out == null) throw new IOException("无法写入报告");
+          if (out == null) throw new IOException(tr("无法写入报告"));
           out.write(bytes);
         }
         values.clear();
@@ -132,7 +134,7 @@ final class Diagnostics {
         context.getContentResolver().delete(uri, null, null);
         throw error;
       }
-      return "下载/Netodia/" + name;
+      return tr("下载/Netodia/") + name;
     }
     File target = new File(context.getExternalFilesDir(Environment.DIRECTORY_DOCUMENTS), name);
     try (FileOutputStream out = new FileOutputStream(target)) {

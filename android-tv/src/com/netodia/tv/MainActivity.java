@@ -1,5 +1,7 @@
 package com.netodia.tv;
 
+import static com.netodia.tv.TvLanguage.tr;
+
 import static com.netodia.tv.TvUi.*;
 
 import android.Manifest;
@@ -81,7 +83,7 @@ public class MainActivity extends Activity {
   private final Map<String, Integer> itemPositions = new HashMap<>();
   private int displayedItems;
   private long accountId;
-  private String nickname = "未登录", paintedSong = "";
+  private String nickname = tr("未登录"), paintedSong = "";
   private boolean destroyed, started, accountRestoring;
   private Dialog modal;
   private View modalOrigin;
@@ -90,7 +92,7 @@ public class MainActivity extends Activity {
   private final String[] sideKeys = {
     "search", "browse", "favorites", "recent", "library", "settings"
   };
-  private final String[] sideLabels = {"搜索", "浏览", "收藏", "最近", "音乐库", "设置"};
+  private final String[] sideLabels = {tr("搜索"), tr("浏览"), tr("收藏"), tr("最近"), tr("音乐库"), tr("设置")};
   private final String[] sideIcons = {
     "search", "folder", "favorite", "history", "library_music", "settings"
   };
@@ -155,9 +157,9 @@ public class MainActivity extends Activity {
   private void message(String value) {
     if (status == null) return;
     final long generation = ++messageGeneration;
-    String text = value == null ? "操作失败，请重试" : value;
+    String text = value == null ? tr("操作失败，请重试") : value;
     TvUi.setText(status, text);
-    if (text.startsWith("方向键") || text.startsWith("正在加载")) {
+    if (text.startsWith(tr("方向键")) || text.startsWith(tr("正在加载"))) {
       status.setVisibility(View.GONE);
       return;
     }
@@ -197,7 +199,7 @@ public class MainActivity extends Activity {
         .getDecorView()
         .getViewTreeObserver()
         .addOnGlobalFocusChangeListener((oldFocus, newFocus) -> lyricFocusChanged(newFocus));
-    navigate(new Page("library", "我的音乐库", "library"), true);
+    navigate(new Page("library", tr("我的音乐库"), "library"), true);
     focus.focus("nav:library");
     if (accountRestoring)
       request(
@@ -283,7 +285,7 @@ public class MainActivity extends Activity {
     Button back = button(this, "", this::back);
     TvUi.icon(back, "arrow_back");
     back.setBackground(TvUi.focus(this, true));
-    back.setContentDescription("返回");
+    back.setContentDescription(tr("返回"));
     back.setPadding(0, 0, 0, 0);
     android.graphics.drawable.StateListDrawable backStates =
         new android.graphics.drawable.StateListDrawable();
@@ -297,7 +299,7 @@ public class MainActivity extends Activity {
     titles.setPadding(d(10), 0, 0, 0);
     titles.setGravity(Gravity.CENTER_VERTICAL);
     header.addView(titles, new LinearLayout.LayoutParams(0, -1, 1));
-    heading = label("我的音乐库", 23, TEXT);
+    heading = label(tr("我的音乐库"), 23, TEXT);
     heading(heading);
     titles.addView(heading);
     subtitle = label("", 14, MUTED);
@@ -306,7 +308,7 @@ public class MainActivity extends Activity {
     Button queue = button(this, "", this::showQueue);
     TvUi.icon(queue, "queue_music");
     queue.setBackground(TvUi.focus(this, true));
-    queue.setContentDescription("播放队列");
+    queue.setContentDescription(tr("播放队列"));
     header.addView(queue, lp(40, 40));
     collectionHeader = column(this);
     content.addView(collectionHeader, lp(-1, -2));
@@ -382,16 +384,16 @@ public class MainActivity extends Activity {
     info.setPadding(d(6), d(3), d(8), d(3));
     info.setBackground(TvUi.artworkFocus(this));
     bar.addView(info, lp(260, -1));
-    info.setOnClickListener(v -> push(new Page("player", "正在播放", current.section)));
+    info.setOnClickListener(v -> push(new Page("player", tr("正在播放"), current.section)));
     focus.add(info, FocusRouter.PLAYER, 0, 0, "player:info");
-    info.setContentDescription("打开正在播放");
+    info.setContentDescription(tr("打开正在播放"));
     nowCover = cover(this, 46);
     info.addView(nowCover);
     Artwork.load(nowCover, "");
     LinearLayout facts = column(this);
     facts.setPadding(d(10), 0, d(6), 0);
     info.addView(facts, new LinearLayout.LayoutParams(0, -2, 1));
-    nowTitle = label("尚未播放", 15, TEXT);
+    nowTitle = label(tr("尚未播放"), 15, TEXT);
     nowTitle.setSingleLine();
     nowTitle.setEllipsize(TextUtils.TruncateAt.END);
     facts.addView(nowTitle);
@@ -406,7 +408,7 @@ public class MainActivity extends Activity {
     transport(
         bar,
         "chevron_left",
-        "上一首",
+        tr("上一首"),
         () -> {
           if (service() != null) service().previous();
         },
@@ -416,7 +418,7 @@ public class MainActivity extends Activity {
         transport(
             bar,
             "play_arrow",
-            "播放 / 暂停",
+            tr("播放 / 暂停"),
             () -> {
               if (service() != null) service().toggle();
             },
@@ -425,7 +427,7 @@ public class MainActivity extends Activity {
     transport(
         bar,
         "chevron_right",
-        "下一首",
+        tr("下一首"),
         () -> {
           if (service() != null) service().next(false);
         },
@@ -440,7 +442,7 @@ public class MainActivity extends Activity {
     progress.setPadding(d(10), 0, d(10), 0);
     progress.setBackgroundColor(Color.TRANSPARENT);
     seekEditing = false;
-    progress.setContentDescription("播放进度，确定后调整，左右键移动焦点");
+    progress.setContentDescription(tr("播放进度，确定后调整，左右键移动焦点"));
     bar.addView(progress, new LinearLayout.LayoutParams(0, d(38), 1));
     focus.add(progress, FocusRouter.PLAYER, 0, 4, "player:seek");
     progress.setOnFocusChangeListener(
@@ -464,7 +466,7 @@ public class MainActivity extends Activity {
         transport(
             bar,
             "repeat",
-            "循环模式",
+            tr("循环模式"),
             () -> {
               if (service() != null) service().setMode(service().mode() == 1 ? 0 : 1);
             },
@@ -474,7 +476,7 @@ public class MainActivity extends Activity {
         transport(
             bar,
             "shuffle",
-            "随机播放",
+            tr("随机播放"),
             () -> {
               if (service() != null) service().setMode(service().mode() == 2 ? 0 : 2);
             },
@@ -484,13 +486,13 @@ public class MainActivity extends Activity {
         transport(
             bar,
             "favorite",
-            "喜欢",
+            tr("喜欢"),
             () -> toggleFavorite(service() == null ? new JSONObject() : service().song()),
             7,
             false);
-    transport(bar, "queue_music", "队列", this::showQueue, 8, false);
-    transport(bar, "volume_up", "音量", this::volumeDialog, 9, false);
-    transport(bar, "more_vert", "更多", this::showPlayerMenu, 10, false);
+    transport(bar, "queue_music", tr("队列"), this::showQueue, 8, false);
+    transport(bar, "volume_up", tr("音量"), this::volumeDialog, 9, false);
+    transport(bar, "more_vert", tr("更多"), this::showPlayerMenu, 10, false);
   }
 
   private PlayerMenu playerMenu;
@@ -515,8 +517,8 @@ public class MainActivity extends Activity {
 
   private void sleepDialog() {
     choice(
-        "睡眠定时",
-        new String[] {"关闭定时", "15 分钟", "30 分钟", "60 分钟", "90 分钟"},
+        tr("睡眠定时"),
+        new String[] {tr("关闭定时"), tr("15 分钟"), tr("30 分钟"), tr("60 分钟"), tr("90 分钟")},
         -1,
         at -> {
           if (service() != null) service().sleep(new int[] {0, 15, 30, 60, 90}[at]);
@@ -652,7 +654,7 @@ public class MainActivity extends Activity {
     subtitle.setVisibility(View.GONE);
     focus.add(header.getChildAt(0), FocusRouter.CONTENT, -3, 0, "header:back");
     focus.add(header.getChildAt(2), FocusRouter.CONTENT, -3, 1, "header:queue");
-    message("方向键移动 · 确定选择 · 返回上一级 · 菜单键打开歌曲操作");
+    message(tr("方向键移动 · 确定选择 · 返回上一级 · 菜单键打开歌曲操作"));
     switch (current.type) {
       case "home":
         home();
@@ -835,12 +837,12 @@ public class MainActivity extends Activity {
           !current.query.isEmpty()
               ? current.query
               : current.type.equals("settings")
-                  ? "搜索设置…"
+                  ? tr("搜索设置…")
                   : current.type.equals("favorites")
-                      ? "筛选收藏…"
+                      ? tr("筛选收藏…")
                       : current.type.equals("recent")
-                          ? current.tab == 1 ? "筛选播放最多…" : "筛选最近播放…"
-                          : "筛选播放列表…";
+                          ? current.tab == 1 ? tr("筛选播放最多…") : tr("筛选最近播放…")
+                          : tr("筛选播放列表…");
       LinearLayout search = row(this);
       search.setPadding(d(10), 0, d(12), 0);
       search.addView(TvUi.glyph(this, "search", 19, MUTED), lp(23, 24));
@@ -864,8 +866,8 @@ public class MainActivity extends Activity {
       search.setOnClickListener(
           v ->
               inputDialog(
-                  current.type.equals("settings") ? "搜索设置" : "筛选播放列表",
-                  "输入关键词",
+                  current.type.equals("settings") ? tr("搜索设置") : tr("筛选播放列表"),
+                  tr("输入关键词"),
                   current.query,
                   query -> {
                     snapshot();
@@ -879,7 +881,7 @@ public class MainActivity extends Activity {
   }
 
   private void empty(String title, String description, String button, Runnable action) {
-    if (title.startsWith("正在") && button == null) {
+    if ((title.startsWith(tr("正在")) || title.equals(tr("正在扫描音乐")) || title.equals(tr("正在读取文件夹"))) && button == null) {
       loadingView();
       return;
     }
@@ -917,10 +919,10 @@ public class MainActivity extends Activity {
     }
     if (accountId != 0) return true;
     empty(
-        "登录你的网易云账号",
-        "扫码后即可访问歌单、收藏和每日推荐",
-        "扫码登录",
-        () -> push(new Page("login", "网易云账号", current.section)));
+        tr("登录你的网易云账号"),
+        tr("扫码后即可访问歌单、收藏和每日推荐"),
+        tr("扫码登录"),
+        () -> push(new Page("login", tr("网易云账号"), current.section)));
     return false;
   }
 
@@ -933,7 +935,7 @@ public class MainActivity extends Activity {
     if (target.loading) return;
     target.loading = true;
     target.failure = "";
-    message("正在加载…");
+    message(tr("正在加载…"));
     request(
         op,
         input,
@@ -942,7 +944,7 @@ public class MainActivity extends Activity {
           target.loading = false;
           if (error != null) {
             if (target.loaded && target.items.length() > 0) {
-              message("暂时无法刷新，保留已加载内容");
+              message(tr("暂时无法刷新，保留已加载内容"));
               return;
             }
             target.failure = error;
@@ -1023,7 +1025,7 @@ public class MainActivity extends Activity {
               if (paginated && !focus.focus(target.restoreFocus)) focus.focusFirstContentItem();
             }
           } catch (Exception e) {
-            target.failure = "数据格式异常，请重试";
+            target.failure = tr("数据格式异常，请重试");
             if (current == target) {
               snapshot();
               render();
@@ -1041,7 +1043,7 @@ public class MainActivity extends Activity {
     ProgressBar spinner = new ProgressBar(this, null, android.R.attr.progressBarStyleSmall);
     spinner.setIndeterminateTintList(ColorStateList.valueOf(MUTED));
     message.addView(spinner, lp(20, 20));
-    TextView caption = label("加载中…", 14, MUTED);
+    TextView caption = label(tr("加载中…"), 14, MUTED);
     caption.setPadding(d(10), 0, 0, 0);
     message.addView(caption);
     stage.addView(message, new FrameLayout.LayoutParams(-2, d(38), Gravity.CENTER));
@@ -1052,9 +1054,9 @@ public class MainActivity extends Activity {
     current.pageArgs = input;
     if (!current.failure.isEmpty()) {
       empty(
-          "暂时无法加载",
+          tr("暂时无法加载"),
           current.failure,
-          "重试",
+          tr("重试"),
           () -> {
             current.loaded = false;
             current.failure = "";
@@ -1086,19 +1088,19 @@ public class MainActivity extends Activity {
   }
 
   private void home() {
-    tabRow(new String[] {"发现歌单", "排行榜", "每日推荐", "私人漫游"});
+    tabRow(new String[] {tr("发现歌单"), tr("排行榜"), tr("每日推荐"), tr("私人漫游")});
     String op = new String[] {"discover", "charts", "daily", "fm"}[current.tab];
     current.kind = current.tab < 2 ? "playlists" : "songs";
     if (current.tab >= 2 && !signedIn()) return;
     if (!ready(op, Backend.json())) return;
     TvUi.setText(
-        subtitle, current.tab == 0 ? "从熟悉的旋律，到下一首心动" : current.tab == 1 ? "此刻流行，尽在耳边" : "为你而来的音乐");
+        subtitle, current.tab == 0 ? tr("从熟悉的旋律，到下一首心动") : current.tab == 1 ? tr("此刻流行，尽在耳边") : tr("为你而来的音乐"));
     if (current.tab < 2) grid("playlist");
     else songList();
   }
 
   private void library() {
-    tabRow(new String[] {"收藏的歌单", "我创建的歌单", "推荐", "无限漫游"});
+    tabRow(new String[] {tr("收藏的歌单"), tr("我创建的歌单"), tr("推荐"), tr("无限漫游")});
     if (current.tab == 5) {
       localLibrary();
       return;
@@ -1120,13 +1122,13 @@ public class MainActivity extends Activity {
 
   private void roaming() {
     scroll();
-    TextView title = label("无限漫游", 24, TEXT);
+    TextView title = label(tr("无限漫游"), 24, TEXT);
     heading(title);
     title.setPadding(d(12), d(12), 0, d(22));
     body.addView(title);
     String[] icons = {"shuffle", "favorite_border", "music_note"};
-    String[] names = {"私人漫游", "心动模式", "相似歌曲"};
-    String[] descriptions = {"私人 FM", "我喜欢的音乐", "正在播放"};
+    String[] names = {tr("私人漫游"), tr("心动模式"), tr("相似歌曲")};
+    String[] descriptions = {tr("私人 FM"), tr("我喜欢的音乐"), tr("正在播放")};
     String[] modes = {"fm", "heart", "similar"};
     for (int i = 0; i < names.length; i++) {
       final String mode = modes[i];
@@ -1145,27 +1147,27 @@ public class MainActivity extends Activity {
       body.addView(card, lp(-1, 102));
       margin(card, 0, 12);
       focus.add(card, FocusRouter.CONTENT, contentRow++, 0, "roam:" + mode);
-      card.setContentDescription(names[i] + "，" + descriptions[i]);
+      card.setContentDescription(names[i] + tr("，") + descriptions[i]);
       card.setOnClickListener(
           v -> {
             PlaybackService player = service();
             if (player == null) {
-              message("播放器正在启动，请稍候");
+              message(tr("播放器正在启动，请稍候"));
               return;
             }
             if (mode.equals("similar") && (!player.hasSong() || player.song().optLong("id") <= 0)) {
-              message("请先播放一首云端歌曲，再开启相似歌曲");
+              message(tr("请先播放一首云端歌曲，再开启相似歌曲"));
               return;
             }
             player.startRoaming(mode);
-            message("正在加载" + names[java.util.Arrays.asList(modes).indexOf(mode)]);
+            message(tr("正在加载…") + names[java.util.Arrays.asList(modes).indexOf(mode)]);
           });
     }
   }
 
   private void favorites() {
-    tabRow(new String[] {"歌曲", "专辑"});
-    curated("收藏", "favorite", current.items);
+    tabRow(new String[] {tr("歌曲"), tr("专辑")});
+    curated(tr("收藏"), "favorite", current.items);
     if (accountRestoring) {
       loadingView();
       return;
@@ -1173,7 +1175,7 @@ public class MainActivity extends Activity {
     if (current.tab == 0 && accountId == 0) {
       current.items = MusicData.saved(this, "favorites");
       current.loaded = true;
-      curated("收藏", "favorite", current.items);
+      curated(tr("收藏"), "favorite", current.items);
       songList();
       return;
     }
@@ -1181,27 +1183,27 @@ public class MainActivity extends Activity {
     if (!ready(
         current.tab == 0 ? "liked" : "albums",
         Backend.json("id", accountId, "offset", current.offset))) return;
-    curated("收藏", "favorite", current.items);
+    curated(tr("收藏"), "favorite", current.items);
     if (current.tab == 0) songList();
     else grid("album");
   }
 
   private void recent() {
-    tabRow(new String[] {"歌曲", "播放最多"});
+    tabRow(new String[] {tr("歌曲"), tr("播放最多")});
     if (accountRestoring) {
-      curated(current.tab == 1 ? "播放最多" : "最近播放", "history", current.items);
+      curated(current.tab == 1 ? tr("播放最多") : tr("最近播放"), "history", current.items);
       loadingView();
       return;
     }
     if (current.tab == 0 && accountId != 0) {
-      curated(current.tab == 1 ? "播放最多" : "最近播放", "history", current.items);
+      curated(current.tab == 1 ? tr("播放最多") : tr("最近播放"), "history", current.items);
       if (!ready("recent", Backend.json())) return;
     } else {
       current.items =
           current.tab == 0 ? MusicData.saved(this, "history") : MusicData.mostPlayed(this);
       current.loaded = true;
     }
-    curated(current.tab == 1 ? "播放最多" : "最近播放", "history", current.items);
+    curated(current.tab == 1 ? tr("播放最多") : tr("最近播放"), "history", current.items);
     songList();
   }
 
@@ -1282,14 +1284,14 @@ public class MainActivity extends Activity {
     chips.setGravity(Gravity.BOTTOM);
     String[] values = {
       items.length()
-          + (current.type.equals("favorites") ? current.tab == 1 ? " 张专辑" : " 项收藏" : " 首曲目"),
+          + (current.type.equals("favorites") ? current.tab == 1 ? tr(" 张专辑") : tr(" 项收藏") : tr(" 首曲目")),
       String.format(Locale.ROOT, "%d:%02d", total / 3600000, total % 3600000 / 60000),
-      artists.size() + " 位艺人",
-      albums.size() + " 张专辑"
+      artists.size() + tr(" 位艺人"),
+      albums.size() + tr(" 张专辑")
     };
     if (items.length() == 0 && !current.loaded) return;
     if (items.length() == 0) {
-      TextView none = label("尚无" + (current.type.equals("favorites") ? "收藏" : "播放记录"), 15, MUTED);
+      TextView none = label(tr("尚无") + (current.type.equals("favorites") ? tr("收藏") : tr("播放记录")), 15, MUTED);
       none.setPadding(0, d(8), 0, 0);
       facts.removeView(chips);
       facts.addView(none);
@@ -1347,13 +1349,13 @@ public class MainActivity extends Activity {
     name.setSingleLine();
     name.setEllipsize(TextUtils.TruncateAt.END);
     facts.addView(name);
-    String description = current.entity.optString("description", current.type.equals("recommendation") ? "根据你的音乐喜好，每日更新" : "");
+    String description = current.entity.optString("description", current.type.equals("recommendation") ? tr("根据你的音乐喜好，每日更新") : "");
     if (description.equals("null")) description = "";
     final String fullDescription = description;
     LinearLayout info = row(this);
     info.setGravity(Gravity.TOP);
     info.setPadding(0, d(3), 0, d(3));
-    TextView desc = label(description.isEmpty() ? "暂无歌单简介" : description, 14, MUTED);
+    TextView desc = label(description.isEmpty() ? tr("暂无歌单简介") : description, 14, MUTED);
     desc.setMaxLines(3);
     desc.setEllipsize(TextUtils.TruncateAt.END);
     info.addView(desc, new LinearLayout.LayoutParams(0, -2, 1));
@@ -1361,7 +1363,7 @@ public class MainActivity extends Activity {
     details.setGravity(Gravity.CENTER);
     details.setPadding(d(10), d(4), d(8), d(4));
     details.setBackground(TvUi.artworkFocus(this));
-    details.addView(label("查看详情", 14, TEXT));
+    details.addView(label(tr("查看详情"), 14, TEXT));
     details.addView(TvUi.glyph(this, "chevron_right", 19, TEXT), lp(20, 22));
     LinearLayout.LayoutParams detailsParams = lp(-2, 30);
     detailsParams.leftMargin = d(12);
@@ -1385,11 +1387,11 @@ public class MainActivity extends Activity {
         return true;
       }
     });
-    details.setContentDescription("查看歌单详情");
+    details.setContentDescription(tr("查看歌单详情"));
     details.setOnClickListener(v -> {
       details.requestFocus();
-      String text = current.entity.optString("name", current.title) + "\n\n" + (fullDescription.isEmpty() ? "暂无歌单简介" : fullDescription);
-      info("歌单详情", text);
+      String text = current.entity.optString("name", current.title) + "\n\n" + (fullDescription.isEmpty() ? tr("暂无歌单简介") : fullDescription);
+      info(tr("歌单详情"), text);
     });
     long duration = 0;
     java.util.HashSet<String> artists = new java.util.HashSet<>(),
@@ -1406,7 +1408,7 @@ public class MainActivity extends Activity {
     badges.setGravity(Gravity.BOTTOM);
     for (String value :
         new String[] {
-          current.items.length() + " 首曲目",
+          current.items.length() + tr(" 首曲目"),
           duration >= 3600000
               ? String.format(
                   Locale.ROOT,
@@ -1415,8 +1417,8 @@ public class MainActivity extends Activity {
                   duration / 60000 % 60,
                   duration / 1000 % 60)
               : MusicData.time((int) duration),
-          artists.size() + " 位艺人",
-          albums.size() + " 张专辑"
+          artists.size() + tr(" 位艺人"),
+          albums.size() + tr(" 张专辑")
         }) {
       TextView badge = label(value, 13, TEXT);
       badge.setPadding(d(10), d(4), d(10), d(4));
@@ -1440,22 +1442,22 @@ public class MainActivity extends Activity {
     LinearLayout.LayoutParams toolbarParams = lp(-2, 36);
     toolbarParams.gravity = Gravity.RIGHT;
     facts.addView(buttons, toolbarParams);
-    detailButton(buttons, "play_arrow", "播放", () -> play(current.items, 0), 0, "detail:play");
+    detailButton(buttons, "play_arrow", tr("播放"), () -> play(current.items, 0), 0, "detail:play");
     detailButton(
         buttons,
         "queue_music",
-        "顺序",
+        tr("顺序"),
         () ->
             choice(
-                "播放顺序",
-                new String[] {"列表循环", "单曲循环", "随机播放"},
+                tr("播放顺序"),
+                new String[] {tr("列表循环"), tr("单曲循环"), tr("随机播放")},
                 prefs().getInt("mode", 0),
                 at -> {
                   prefs().edit().putInt("mode", at).apply();
                 }),
         1,
         "detail:order");
-    detailButton(buttons, "tune", "列", this::detailColumns, 2, "detail:columns");
+    detailButton(buttons, "tune", tr("列"), this::detailColumns, 2, "detail:columns");
     View filter = tabs.findViewWithTag("collection:filter");
     if (filter != null && (current.type.equals("favorites") || current.type.equals("recent"))) {
       buttons.measure(View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED), View.MeasureSpec.makeMeasureSpec(d(36), View.MeasureSpec.EXACTLY));
@@ -1495,7 +1497,7 @@ public class MainActivity extends Activity {
     String[] keys = {
       "show_sequence_column", "show_cover_column", "", "show_artist_column", "show_album_column", ""
     };
-    String[] labels = {"#", "封面", "标题", "艺人", "专辑", "长度"};
+    String[] labels = {"#", tr("封面"), tr("标题"), tr("艺人"), tr("专辑"), tr("长度")};
     Dialog dialog = new Dialog(this);
     dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
     LinearLayout panel = column(this);
@@ -1523,7 +1525,7 @@ public class MainActivity extends Activity {
         option.setFocusableInTouchMode(true);
         option.setId(View.generateViewId());
         controls.add(option);
-        option.setContentDescription(labels[i] + (prefs().getBoolean(key, true) ? "，已显示" : "，已隐藏"));
+        option.setContentDescription(labels[i] + (prefs().getBoolean(key, true) ? tr("，已显示") : tr("，已隐藏")));
         option.setOnClickListener(
             v -> {
               boolean checked = !prefs().getBoolean(key, true);
@@ -1534,7 +1536,7 @@ public class MainActivity extends Activity {
                   0,
                   lp(30, 30));
               option.setContentDescription(
-                  labels[java.util.Arrays.asList(keys).indexOf(key)] + (checked ? "，已显示" : "，已隐藏"));
+                  labels[java.util.Arrays.asList(keys).indexOf(key)] + (checked ? tr("，已显示") : tr("，已隐藏")));
             });
       }
     }
@@ -1601,9 +1603,9 @@ public class MainActivity extends Activity {
         return;
       }
       empty(
-          "没有匹配的内容",
-          "可以清除筛选或稍后刷新。",
-          current.query.isEmpty() ? null : "清除筛选",
+          tr("没有匹配的内容"),
+          tr("可以清除筛选或稍后刷新。"),
+          current.query.isEmpty() ? null : tr("清除筛选"),
           () -> {
             current.query = "";
             render();
@@ -1631,10 +1633,10 @@ public class MainActivity extends Activity {
     TextView count =
         label(
             recommended
-                ? "推荐歌单"
+                ? tr("推荐歌单")
                 : items.length()
-                    + " 个"
-                    + (kind.equals("album") ? "专辑" : kind.equals("artist") ? "歌手" : "播放列表"),
+                    + tr(" 个")
+                    + (kind.equals("album") ? tr("专辑") : kind.equals("artist") ? tr("歌手") : tr("播放列表")),
             22,
             TEXT);
     heading(count);
@@ -1642,7 +1644,7 @@ public class MainActivity extends Activity {
     body.addView(count, lp(-1, 44));
     if (recommended) {
       recommendationShortcuts(items);
-      section("推荐歌单");
+      section(tr("推荐歌单"));
     }
     int availableRowsHeight = stageHeightDp() - 44 - (recommended ? 176 : 0) - 16;
     boolean compact = compactViewport();
@@ -1682,10 +1684,10 @@ public class MainActivity extends Activity {
       card.addView(title, lp(-1, compact ? 54 : 28));
       String metadata =
           kind.equals("playlist")
-              ? (item.optLong("trackCount") > 0 ? item.optLong("trackCount") + " 首曲目" : "歌单")
+              ? (item.optLong("trackCount") > 0 ? item.optLong("trackCount") + tr(" 首曲目") : tr("歌单"))
                   + " · "
                   + MusicData.time((int) item.optLong("duration"))
-              : kind.equals("album") ? "专辑" : "歌手";
+              : kind.equals("album") ? tr("专辑") : tr("歌手");
       TextView details = label(metadata, 13, MUTED);
       if (compact) {
         details.setSingleLine(true);
@@ -1695,7 +1697,7 @@ public class MainActivity extends Activity {
       String key = "entity:" + item.optLong("id");
       itemPositions.put(key, i);
       focus.add(card, FocusRouter.CONTENT, firstRow + (i - start) / gridColumns, col, key);
-      card.setContentDescription(item.optString("name") + "，" + metadata);
+      card.setContentDescription(item.optString("name") + tr("，") + metadata);
       View.OnFocusChangeListener prior = card.getOnFocusChangeListener();
       card.setOnFocusChangeListener(
           (v, has) -> {
@@ -1722,9 +1724,9 @@ public class MainActivity extends Activity {
       recommendationShortcut(
           row,
           "playlist_play",
-          "每日推荐",
+          tr("每日推荐"),
           () -> {
-            Page page = new Page("recommendation", "每日推荐", "library");
+            Page page = new Page("recommendation", tr("每日推荐"), "library");
             page.kind = "daily";
             push(page);
           },
@@ -1740,7 +1742,7 @@ public class MainActivity extends Activity {
       recommendationShortcut(
           row,
           "auto_awesome",
-          "私人雷达",
+          tr("私人雷达"),
           () -> openEntity("playlist", entity),
           accountId != 0 ? 1 : 0);
     }
@@ -1761,7 +1763,7 @@ public class MainActivity extends Activity {
     TextView heading = label(title, 20, TEXT);
     heading(heading);
     words.addView(heading);
-    words.addView(label("歌单", 14, MUTED));
+    words.addView(label(tr("歌单"), 14, MUTED));
     card.addView(words, new LinearLayout.LayoutParams(0, -2, 1));
     card.addView(TvUi.glyph(this, "play_arrow", 24, ACCENT), lp(30, 36));
     focus.add(card, FocusRouter.CONTENT, contentRow, column, "recommendation:" + title);
@@ -1867,7 +1869,7 @@ public class MainActivity extends Activity {
     button.setBackground(TvUi.focus(this, false));
     // Boundary arrows remain focusable so a page change never removes its focused control.
     button.setAlpha(enabled ? 1f : .25f);
-    button.setContentDescription((next ? "下一页" : "上一页") + "，当前第 " + (current.page + 1) + " 页");
+    button.setContentDescription((next ? tr("下一页") : tr("上一页")) + tr("，当前第 ") + (current.page + 1) + tr(" 页"));
     FrameLayout.LayoutParams params =
         new FrameLayout.LayoutParams(
             d(26), d(62), Gravity.CENTER_VERTICAL | (next ? Gravity.RIGHT : Gravity.LEFT));
@@ -1903,7 +1905,7 @@ public class MainActivity extends Activity {
       args.put("offset", current.offset + 30);
       load(current.pageOp, args, true);
     } catch (JSONException error) {
-      message("无法加载下一页");
+      message(tr("无法加载下一页"));
       current.pendingPage = -1;
     }
   }
@@ -1931,7 +1933,7 @@ public class MainActivity extends Activity {
       load(current.pageOp, args, true);
       return true;
     } catch (JSONException error) {
-      message("无法加载更多内容");
+      message(tr("无法加载更多内容"));
       return false;
     }
   }
@@ -1954,7 +1956,7 @@ public class MainActivity extends Activity {
     JSONArray visible = filtered(current.items, current.query);
     visible = orderedSongs(visible);
     if (visible.length() == 0) {
-      empty(current.query.isEmpty() ? "暂无歌曲" : "没有匹配的内容", "收藏或播放音乐后，可以在这里找到它们", null, null);
+      empty(current.query.isEmpty() ? tr("暂无歌曲") : tr("没有匹配的内容"), tr("收藏或播放音乐后，可以在这里找到它们"), null, null);
       return;
     }
     scroll();
@@ -1965,13 +1967,13 @@ public class MainActivity extends Activity {
     LinearLayout actions = row(this);
     actions.setPadding(d(12), 0, d(12), d(6));
     body.addView(actions, lp(-1, 48));
-    actions.addView(iconAction("play_arrow", "播放全部", () -> play(current.items, 0), contentRow, 0, "songs:play"), lp(-2, 38));
-    View random = iconAction("shuffle", "随机播放", () -> {
+    actions.addView(iconAction("play_arrow", tr("播放全部"), () -> play(current.items, 0), contentRow, 0, "songs:play"), lp(-2, 38));
+    View random = iconAction("shuffle", tr("随机播放"), () -> {
       prefs().edit().putInt("mode", 2).apply(); play(current.items, 0);
     }, contentRow, 1, "songs:shuffle");
     LinearLayout.LayoutParams randomParams = lp(-2, 38); randomParams.leftMargin = d(10);
     actions.addView(random, randomParams);
-    View filter = iconAction("tune", "筛选歌曲", this::filterSongs, contentRow, 2, "songs:filter");
+    View filter = iconAction("tune", tr("筛选歌曲"), this::filterSongs, contentRow, 2, "songs:filter");
     LinearLayout.LayoutParams filterParams = lp(-2, 38); filterParams.leftMargin = d(10);
     actions.addView(filter, filterParams);
     contentRow++;
@@ -2028,7 +2030,7 @@ public class MainActivity extends Activity {
         prefs().getBoolean("show_sequence_column", true) ? View.VISIBLE : View.GONE);
     focus.add(number, FocusRouter.CONTENT, contentRow++, 0, "sort:sequence");
     number.setBackground(TvUi.focus(this, true));
-    number.setContentDescription(current.reverse ? "序号倒序，确定切换排序" : "序号正序，确定切换排序");
+    number.setContentDescription(current.reverse ? tr("序号倒序，确定切换排序") : tr("序号正序，确定切换排序"));
     number.setOnClickListener(
         v -> {
           current.reverse = !current.reverse;
@@ -2039,8 +2041,8 @@ public class MainActivity extends Activity {
         });
     String[] names =
         prefs().getBoolean("show_album_column", true)
-            ? new String[] {"标题", "艺人", "专辑"}
-            : new String[] {"标题", "艺人"};
+            ? new String[] {tr("标题"), tr("艺人"), tr("专辑")}
+            : new String[] {tr("标题"), tr("艺人")};
     float[] weights = {1.6f, 1, 1.1f};
     for (int i = 0; i < names.length; i++) {
       LinearLayout cell = row(this);
@@ -2052,10 +2054,10 @@ public class MainActivity extends Activity {
       name.setPadding(d(12), 0, 0, 0);
       cell.addView(name);
       head.addView(cell, new LinearLayout.LayoutParams(0, -1, weights[i]));
-      if (names[i].equals("艺人") && !prefs().getBoolean("show_artist_column", true))
+      if (names[i].equals(tr("艺人")) && !prefs().getBoolean("show_artist_column", true))
         cell.setVisibility(View.GONE);
     }
-    TextView duration = label("长度", 15, TEXT);
+    TextView duration = label(tr("长度"), 15, TEXT);
     heading(duration);
     duration.setPadding(d(12), 0, 0, 0);
     head.addView(duration, lp(84, -2));
@@ -2179,7 +2181,7 @@ public class MainActivity extends Activity {
           row, FocusRouter.CONTENT, contentRow++, 0, "song:" + MusicData.identity(song) + ":" + i);
       itemPositions.put("song:" + MusicData.identity(song) + ":" + i, i);
       row.setContentDescription(
-          sequence + "，" + song.optString("name") + "，" + MusicData.artist(song));
+          sequence + tr("，") + song.optString("name") + tr("，") + MusicData.artist(song));
       row.setOnClickListener(
           v -> {
             if (queuePage && service() != null) service().playIndex(at);
@@ -2193,22 +2195,22 @@ public class MainActivity extends Activity {
     }
     displayedItems = total;
     addSidePager(songs.length());
-    TvUi.setText(subtitle, songs.length() + " 首歌曲");
+    TvUi.setText(subtitle, songs.length() + tr(" 首歌曲"));
   }
 
   private void play(JSONArray songs, int at) {
     if (service() == null) {
-      message("播放器正在启动，请稍候");
+      message(tr("播放器正在启动，请稍候"));
       return;
     }
     service().setQueue(songs, at);
-    message("正在播放：" + songs.optJSONObject(at).optString("name"));
+    message(tr("正在播放：") + songs.optJSONObject(at).optString("name"));
   }
 
   private void filterSongs() {
     inputDialog(
-        "筛选歌曲",
-        "输入歌曲或歌手",
+        tr("筛选歌曲"),
+        tr("输入歌曲或歌手"),
         "",
         query -> {
           JSONArray found = new JSONArray();
@@ -2219,7 +2221,7 @@ public class MainActivity extends Activity {
                 .toLowerCase(Locale.ROOT)
                 .contains(q)) found.put(song);
           }
-          Page p = new Page("songs", "筛选：" + query, current.section);
+          Page p = new Page("songs", tr("筛选：") + query, current.section);
           p.loaded = true;
           p.items = found;
           push(p);
@@ -2230,8 +2232,8 @@ public class MainActivity extends Activity {
     current.kind = "songs";
     tabs.setGravity(Gravity.CENTER);
     tabs.setPadding(d(8), d(4), d(8), d(4));
-    LinearLayout query = iconAction("search", current.query.isEmpty() ? "搜索歌曲、歌手或专辑" : current.query,
-        () -> inputDialog("搜索", "歌曲、歌手或专辑", current.query, this::searchFor), 0, 0, "search:input");
+    LinearLayout query = iconAction("search", current.query.isEmpty() ? tr("搜索歌曲、歌手或专辑") : current.query,
+        () -> inputDialog(tr("搜索"), tr("歌曲、歌手或专辑"), current.query, this::searchFor), 0, 0, "search:input");
     android.graphics.drawable.StateListDrawable searchStates = new android.graphics.drawable.StateListDrawable();
     android.graphics.drawable.GradientDrawable searchIdle = fill(this, SURFACE, 24);
     searchIdle.setStroke(d(1), BORDER);
@@ -2242,13 +2244,13 @@ public class MainActivity extends Activity {
     searchStates.addState(new int[] {}, searchIdle);
     query.setBackground(searchStates);
     query.setPadding(d(16), 0, d(16), 0);
-    query.setContentDescription(current.query.isEmpty() ? "搜索" : "搜索：" + current.query);
+    query.setContentDescription(current.query.isEmpty() ? tr("搜索") : tr("搜索：") + current.query);
     tabs.addView(query, lp(440, 38));
     if (current.query.isEmpty()) {
       scroll();
       JSONArray queries = MusicData.array(prefs().getString("searches", "[]"));
       if (queries.length() > 0) {
-        section("最近搜索");
+        section(tr("最近搜索"));
         LinearLayout historyRow = null;
         for (int i = 0; i < queries.length(); i++) {
           if (i % 3 == 0) { historyRow = row(this); body.addView(historyRow, lp(-1, 56)); }
@@ -2266,7 +2268,7 @@ public class MainActivity extends Activity {
     if (!ready("search_all", Backend.json("query", current.query, "offset", current.offset)))
       return;
     if (current.items.length() == 0) {
-      empty("没有找到结果", "试试其他关键词", null, null);
+      empty(tr("没有找到结果"), tr("试试其他关键词"), null, null);
       return;
     }
     scroll();
@@ -2283,7 +2285,7 @@ public class MainActivity extends Activity {
       String kind = albums != null && albums.length() > 0 ? "album" : "artist";
       LinearLayout column = column(this);
       first.addView(column, lp(216, -2));
-      TextView title = label("最佳结果", 16, TEXT);
+      TextView title = label(tr("最佳结果"), 16, TEXT);
       heading(title);
       column.addView(title, lp(-1, 34));
       LinearLayout card = column(this);
@@ -2293,7 +2295,7 @@ public class MainActivity extends Activity {
       ImageView cover = cover(this, 186);
       card.addView(cover);
       Artwork.load(cover, MusicData.cover(top));
-      TextView category = label(kind.equals("album") ? "专辑" : "歌手", 13, ACCENT);
+      TextView category = label(kind.equals("album") ? tr("专辑") : tr("歌手"), 13, ACCENT);
       category.setPadding(0, d(10), 0, d(6));
       card.addView(category);
       TextView name = label(top.optString("name"), 17, TEXT);
@@ -2307,7 +2309,7 @@ public class MainActivity extends Activity {
     LinearLayout songs = column(this);
     songs.setPadding(d(top == null ? 0 : 18), 0, 0, 0);
     first.addView(songs, new LinearLayout.LayoutParams(0, -2, 1));
-    TextView songHeading = label("歌曲", 16, TEXT);
+    TextView songHeading = label(tr("歌曲"), 16, TEXT);
     heading(songHeading);
     songs.addView(songHeading, lp(-1, 34));
     for (int i = 0; i < Math.min(7, current.items.length()); i++) {
@@ -2342,9 +2344,9 @@ public class MainActivity extends Activity {
     }
     LinearLayout all =
         iconAction(
-            "queue_music", "显示全部歌曲",
+            "queue_music", tr("显示全部歌曲"),
             () -> {
-              Page page = new Page("songs", "搜索：" + current.query, "search");
+              Page page = new Page("songs", tr("搜索：") + current.query, "search");
               page.items = current.items;
               page.kind = "songs";
               page.more = current.more;
@@ -2359,8 +2361,8 @@ public class MainActivity extends Activity {
             "search:all");
     songs.addView(all, lp(-1, 38));
     contentRow = Math.min(7, current.items.length()) + 2;
-    entityStrip("专辑", albums, "album");
-    entityStrip("歌手", artists, "artist");
+    entityStrip(tr("专辑"), albums, "album");
+    entityStrip(tr("歌手"), artists, "artist");
   }
 
   private void entityStrip(String title, JSONArray entities, String kind) {
@@ -2421,7 +2423,7 @@ public class MainActivity extends Activity {
     TvUi.icon(back, "arrow_back");
     back.setPadding(0, 0, 0, 0);
     back.setBackground(TvUi.focus(this, true));
-    back.setContentDescription("返回上一页");
+    back.setContentDescription(tr("返回上一页"));
     tabs.addView(back, lp(40, 40));
     tabs.addView(new View(this), new LinearLayout.LayoutParams(0, 1, 1));
     if (s != null && s.hasSong()) {
@@ -2431,14 +2433,14 @@ public class MainActivity extends Activity {
       favorite.setTypeface(MusicData.favorite(this, s.song()) ? TvUi.filled : TvUi.symbols);
       favorite.setBackground(TvUi.focus(this, true));
       favorite.setPadding(0, 0, 0, 0);
-      favorite.setContentDescription("收藏当前歌曲");
+      favorite.setContentDescription(tr("收藏当前歌曲"));
       tabs.addView(favorite, lp(40, 40));
     }
     Button settings = action("", this::visualizationMenu, 0, 2, "player:visualization");
     TvUi.icon(settings, "bar_chart");
     settings.setPadding(0, 0, 0, 0);
     settings.setBackground(TvUi.focus(this, true));
-    settings.setContentDescription("可视化设置");
+    settings.setContentDescription(tr("可视化设置"));
     LinearLayout.LayoutParams visualControl = lp(40, 40); visualControl.leftMargin = d(10); visualControl.rightMargin = d(10);
     tabs.addView(settings, visualControl);
     LinearLayout toggle = row(this);
@@ -2453,7 +2455,7 @@ public class MainActivity extends Activity {
     TvUi.icon(lyricOptions, "lyrics");
     lyricOptions.setPadding(0, 0, 0, 0);
     lyricOptions.setBackground(TvUi.focus(this, true));
-    lyricOptions.setContentDescription("歌词设置");
+    lyricOptions.setContentDescription(tr("歌词设置"));
     lyricOptions.setAlpha(current.tab == 0 ? 1f : .45f);
     toggle.addView(lyricOptions, lp(36, 34));
     View state =
@@ -2478,7 +2480,7 @@ public class MainActivity extends Activity {
     toggle.addView(switchButton, switchParams);
     tabs.addView(toggle, lp(-2, 36));
     focus.add(switchButton, FocusRouter.CONTENT, 0, 4, "player:lyric-toggle");
-    switchButton.setContentDescription(current.tab == 0 ? "关闭歌词，显示播放队列" : "开启歌词");
+    switchButton.setContentDescription(current.tab == 0 ? tr("关闭歌词，显示播放队列") : tr("开启歌词"));
     switchButton.setOnClickListener(
         v -> {
           snapshot();
@@ -2486,7 +2488,7 @@ public class MainActivity extends Activity {
           render();
         });
     if (s == null || !s.hasSong()) {
-      empty("音乐尚未开始", "选择歌曲后显示封面和歌词", null, null);
+      empty(tr("音乐尚未开始"), tr("选择歌曲后显示封面和歌词"), null, null);
       return;
     }
     stage.setBackgroundColor(Color.TRANSPARENT);
@@ -2532,14 +2534,14 @@ public class MainActivity extends Activity {
     album.setPadding(0, d(4), 0, 0);
     artwork.addView(album, lp(-1, -2));
     artwork.addView(new View(this), new LinearLayout.LayoutParams(1, 0, 1));
-    audioVisualization = new AudioVisualization(this, () -> message("此电视的音频输出暂不支持可视化"));
+    audioVisualization = new AudioVisualization(this, () -> message(tr("此电视的音频输出暂不支持可视化")));
     LinearLayout.LayoutParams visualParams = lp(-1, 68);
     visualParams.setMargins(d(36), d(12), d(36), d(10));
     artwork.addView(audioVisualization, visualParams);
     LinearLayout right = column(this);
     right.setPadding(d(8), 0, d(4), 0);
     columns.addView(right, new LinearLayout.LayoutParams(0, -1, .36f));
-    TextView section = label(current.tab == 0 ? "歌词" : "接下来播放", 18, TEXT);
+    TextView section = label(current.tab == 0 ? tr("歌词") : tr("接下来播放"), 18, TEXT);
     heading(section);
     right.addView(section, lp(-1, 32));
     View line = new View(this);
@@ -2627,7 +2629,7 @@ public class MainActivity extends Activity {
       entry.addView(duration, lp(44, -2));
       upNextRows.addView(entry, lp(-1, 62));
       focus.add(entry, FocusRouter.CONTENT, i - upNextIndex, 1, "upnext:" + i);
-      entry.setContentDescription(song.optString("name") + "，" + MusicData.artist(song));
+      entry.setContentDescription(song.optString("name") + tr("，") + MusicData.artist(song));
       entry.setOnClickListener(v -> player.playIndex(at));
       entry.setOnLongClickListener(
           v -> {
@@ -2636,7 +2638,7 @@ public class MainActivity extends Activity {
           });
     }
     if (upNextRows.getChildCount() == 0) {
-      TextView empty = label("没有接下来播放的歌曲", 17, MUTED);
+      TextView empty = label(tr("没有接下来播放的歌曲"), 17, MUTED);
       empty.setPadding(d(8), d(24), 0, 0);
       upNextRows.addView(empty);
     }
@@ -2656,7 +2658,7 @@ public class MainActivity extends Activity {
       if (lyrics.lines.isEmpty()) {
         TextView text =
             label(
-                lyrics.plain.isEmpty() ? (s.loading ? "正在加载歌词…" : "暂无歌词") : lyrics.plain,
+                lyrics.plain.isEmpty() ? (s.loading ? tr("正在加载歌词…") : tr("暂无歌词")) : lyrics.plain,
                 22,
                 MUTED);
         text.setPadding(d(8), d(18), d(8), d(18));
@@ -2780,8 +2782,8 @@ public class MainActivity extends Activity {
             this::toggleFavorite,
             () ->
                 confirm(
-                    "清空播放队列？",
-                    "当前播放也会停止。",
+                    tr("清空播放队列？"),
+                    tr("当前播放也会停止。"),
                     () -> {
                       if (service() != null) service().clear();
                     }));
@@ -2792,19 +2794,19 @@ public class MainActivity extends Activity {
     PlaybackService s = service();
     if (s == null || s.queue().length() == 0) {
       empty(
-          "播放队列为空",
-          "在歌曲上长按确定，可加入队列或下一首播放",
-          "发现音乐",
-          () -> navigate(new Page("home", "发现音乐", "home"), true));
+          tr("播放队列为空"),
+          tr("在歌曲上长按确定，可加入队列或下一首播放"),
+          tr("发现音乐"),
+          () -> navigate(new Page("home", tr("发现音乐"), "home"), true));
       return;
     }
     Button clear =
         action(
-            "清空队列",
+            tr("清空队列"),
             () ->
                 confirm(
-                    "清空播放队列？",
-                    "当前播放也会停止。",
+                    tr("清空播放队列？"),
+                    tr("当前播放也会停止。"),
                     () -> {
                       s.clear();
                       render();
@@ -2821,63 +2823,63 @@ public class MainActivity extends Activity {
   }
 
   private void songMenu(JSONObject song, int queueIndex) {
-    String title = song.optString("name", "歌曲操作");
+    String title = song.optString("name", tr("歌曲操作"));
     ArrayList<String> labels = new ArrayList<>();
     ArrayList<Runnable> actions = new ArrayList<>();
-    labels.add("列设置");
+    labels.add(tr("列设置"));
     actions.add(
         () ->
             choice(
-                "显示列",
-                new String[] {"标题、艺人、长度", "标题、艺人、专辑、长度"},
+                tr("显示列"),
+                new String[] {tr("标题、艺人、长度"), tr("标题、艺人、专辑、长度")},
                 prefs().getBoolean("show_album_column", true) ? 1 : 0,
                 at -> {
                   prefs().edit().putBoolean("show_album_column", at == 1).apply();
                   snapshot();
                   render();
                 }));
-    labels.add("立即播放");
+    labels.add(tr("立即播放"));
     actions.add(
         () -> {
           if (queueIndex >= 0 && service() != null) service().playIndex(queueIndex);
           else play(new JSONArray().put(song), 0);
         });
-    labels.add("下一首播放");
+    labels.add(tr("下一首播放"));
     actions.add(
         () -> {
           if (service() != null) {
             service().enqueue(song, true);
-            message("已加入下一首播放");
+            message(tr("已加入下一首播放"));
           }
         });
-    labels.add("加入播放队列");
+    labels.add(tr("加入播放队列"));
     actions.add(
         () -> {
           if (service() != null) {
             service().enqueue(song, false);
-            message("已加入播放队列");
+            message(tr("已加入播放队列"));
           }
         });
-    labels.add(MusicData.favorite(this, song) ? "取消喜欢" : "喜欢这首歌");
+    labels.add(MusicData.favorite(this, song) ? tr("取消喜欢") : tr("喜欢这首歌"));
     actions.add(() -> toggleFavorite(song));
     JSONObject album = MusicData.album(song);
     if (!song.has("uri") && album.optLong("id") > 0) {
-      labels.add("查看专辑");
+      labels.add(tr("查看专辑"));
       actions.add(() -> openEntity("album", album));
     }
     JSONArray artists = song.optJSONArray("ar");
     if (!song.has("uri") && artists != null && artists.length() > 0) {
       JSONObject artist = artists.optJSONObject(0);
       if (artist != null && artist.optLong("id") > 0) {
-        labels.add("查看歌手");
+        labels.add(tr("查看歌手"));
         actions.add(() -> openEntity("artist", artist));
       }
     }
     if (!song.has("uri")) {
-      labels.add("相似歌曲");
+      labels.add(tr("相似歌曲"));
       actions.add(
           () -> {
-            Page p = new Page("songs", "与「" + song.optString("name") + "」相似的歌曲", current.section);
+            Page p = new Page("songs", tr("与「") + song.optString("name") + tr("」相似的歌曲"), current.section);
             push(p);
             request(
                 "similar",
@@ -2895,7 +2897,7 @@ public class MainActivity extends Activity {
     }
     if (queueIndex >= 0) {
       if (queueIndex > 0) {
-        labels.add("队列中上移");
+        labels.add(tr("队列中上移"));
         actions.add(
             () -> {
               service().move(queueIndex, queueIndex - 1);
@@ -2903,14 +2905,14 @@ public class MainActivity extends Activity {
             });
       }
       if (service() != null && queueIndex < service().queue().length() - 1) {
-        labels.add("队列中下移");
+        labels.add(tr("队列中下移"));
         actions.add(
             () -> {
               service().move(queueIndex, queueIndex + 1);
               render();
             });
       }
-      labels.add("从队列移除");
+      labels.add(tr("从队列移除"));
       actions.add(
           () -> {
             if (service() != null) service().remove(queueIndex);
@@ -2968,13 +2970,13 @@ public class MainActivity extends Activity {
     if (song.has("uri")) {
       MusicData.favorite(this, song, value);
       updatePlayback();
-      message(value ? "已加入本机收藏" : "已取消本机收藏");
+      message(value ? tr("已加入本机收藏") : tr("已取消本机收藏"));
       return;
     }
     if (accountId == 0) {
       MusicData.favorite(this, song, value);
       updatePlayback();
-      message(value ? "已加入本机收藏；登录后可收藏到网易云" : "已取消本机收藏");
+      message(value ? tr("已加入本机收藏；登录后可收藏到网易云") : tr("已取消本机收藏"));
       return;
     }
     request(
@@ -2993,7 +2995,7 @@ public class MainActivity extends Activity {
                     snapshot();
                     render();
                   }
-                  message(value ? "已加入喜欢的歌曲" : "已取消喜欢");
+                  message(value ? tr("已加入喜欢的歌曲") : tr("已取消喜欢"));
                   updatePlayback();
                 });
   }
@@ -3001,31 +3003,31 @@ public class MainActivity extends Activity {
   private void subscribe(String kind, JSONObject entity) {
     pageCache.clear();
     if (accountId == 0) {
-      push(new Page("login", "网易云账号", current.section));
+      push(new Page("login", tr("网易云账号"), current.section));
       return;
     }
     choice(
         entity.optString("name"),
-        new String[] {"收藏到网易云", "取消收藏"},
+        new String[] {tr("收藏到网易云"), tr("取消收藏")},
         -1,
         at ->
             confirm(
-                at == 0 ? "收藏此内容？" : "取消收藏？",
-                "将同步到当前网易云账号。",
+                at == 0 ? tr("收藏此内容？") : tr("取消收藏？"),
+                tr("将同步到当前网易云账号。"),
                 () ->
                     request(
                         "subscribe",
                         Backend.json("id", entity.optLong("id"), "kind", kind, "value", at == 0),
-                        (data, error) -> message(error == null ? "已更新收藏" : error))));
+                        (data, error) -> message(error == null ? tr("已更新收藏") : error))));
   }
 
   private boolean storageAllowed() {
     if (checkSelfPermission(Manifest.permission.READ_EXTERNAL_STORAGE)
         == PackageManager.PERMISSION_GRANTED) return true;
     empty(
-        "访问本地音乐",
-        "允许读取音乐文件后，可浏览电视和 USB 存储。",
-        "允许访问",
+        tr("访问本地音乐"),
+        tr("允许读取音乐文件后，可浏览电视和 USB 存储。"),
+        tr("允许访问"),
         () -> requestPermissions(new String[] {Manifest.permission.READ_EXTERNAL_STORAGE}, 41));
     return false;
   }
@@ -3037,7 +3039,7 @@ public class MainActivity extends Activity {
     if (checkSelfPermission(Manifest.permission.READ_EXTERNAL_STORAGE) != PackageManager.PERMISSION_GRANTED) {
       if (prefs().getBoolean("storage_permission_requested", false) && !shouldShowRequestPermissionRationale(Manifest.permission.READ_EXTERNAL_STORAGE)) {
         try { startActivityForResult(new Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, android.net.Uri.parse("package:" + getPackageName())), 43); }
-        catch (ActivityNotFoundException missing) { pendingLibraryFolder = false; info("存储权限", "请在电视系统设置中允许 Netodia TV 读取音乐文件。"); }
+        catch (ActivityNotFoundException missing) { pendingLibraryFolder = false; info(tr("存储权限"), tr("请在电视系统设置中允许 Netodia TV 读取音乐文件。")); }
         return;
       }
       prefs().edit().putBoolean("storage_permission_requested", true).apply();
@@ -3052,7 +3054,7 @@ public class MainActivity extends Activity {
     super.onActivityResult(request, result, data);
     if (request == 43 && pendingLibraryFolder) {
       if (checkSelfPermission(Manifest.permission.READ_EXTERNAL_STORAGE) == PackageManager.PERMISSION_GRANTED) addLibraryFolder();
-      else { pendingLibraryFolder = false; info("未获得存储权限", "请允许读取音乐文件，再添加文件夹。"); }
+      else { pendingLibraryFolder = false; info(tr("未获得存储权限"), tr("请允许读取音乐文件，再添加文件夹。")); }
     }
   }
 
@@ -3061,13 +3063,13 @@ public class MainActivity extends Activity {
     if (request == 44) {
       int selected = pendingVisualization; pendingVisualization = -1;
       if (results.length > 0 && results[0] == PackageManager.PERMISSION_GRANTED && selected > 0) selectVisualization(selected);
-      else info("未开启可视化", "系统需要音频权限才能读取播放器的频谱与波形。可以稍后重新开启。");
+      else info(tr("未开启可视化"), tr("系统需要音频权限才能读取播放器的频谱与波形。可以稍后重新开启。"));
       return;
     }
     if (request == 41) {
       if (pendingLibraryFolder) {
         if (results.length > 0 && results[0] == PackageManager.PERMISSION_GRANTED) addLibraryFolder();
-        else { pendingLibraryFolder = false; info("未获得存储权限", "请允许读取音乐文件，再添加文件夹。"); }
+        else { pendingLibraryFolder = false; info(tr("未获得存储权限"), tr("请允许读取音乐文件，再添加文件夹。")); }
         return;
       }
       current.loaded = false;
@@ -3080,9 +3082,9 @@ public class MainActivity extends Activity {
     if (!storageAllowed()) return;
     if (!current.failure.isEmpty()) {
       empty(
-          "未能读取本地音乐",
+          tr("未能读取本地音乐"),
           current.failure,
-          "重试",
+          tr("重试"),
           () -> {
             current.failure = "";
             current.loaded = false;
@@ -3091,7 +3093,7 @@ public class MainActivity extends Activity {
       return;
     }
     if (!current.loaded) {
-      empty("正在扫描音乐", "扫描电视和已挂载存储中的音频文件。", null, null);
+      empty(tr("正在扫描音乐"), tr("扫描电视和已挂载存储中的音频文件。"), null, null);
       if (!current.loading) {
         Page target = current;
         int generation = target.generation;
@@ -3116,7 +3118,7 @@ public class MainActivity extends Activity {
                     () -> {
                       if (destroyed || target.generation != generation) return;
                       target.loading = false;
-                      target.failure = "无法读取媒体库，请检查存储权限";
+                      target.failure = tr("无法读取媒体库，请检查存储权限");
                       if (current == target) {
                         snapshot();
                         render();
@@ -3129,10 +3131,10 @@ public class MainActivity extends Activity {
     }
     if (current.items.length() == 0) {
       empty(
-          "没有扫描到音乐",
-          "可以在「浏览文件」中直接打开音乐文件。",
-          "浏览存储",
-          () -> navigate(new Page("browse", "浏览文件", "browse"), true));
+          tr("没有扫描到音乐"),
+          tr("可以在「浏览文件」中直接打开音乐文件。"),
+          tr("浏览存储"),
+          () -> navigate(new Page("browse", tr("浏览文件"), "browse"), true));
       return;
     }
     songList();
@@ -3151,7 +3153,7 @@ public class MainActivity extends Activity {
     TvUi.icon(back, "arrow_back");
     back.setBackground(TvUi.focus(this, true));
     back.setPadding(0, 0, 0, 0);
-    back.setContentDescription("返回音乐库文件夹");
+    back.setContentDescription(tr("返回音乐库文件夹"));
     back.setEnabled(!current.path.isEmpty());
     back.setAlpha(current.path.isEmpty() ? .35f : 1);
     tabs.addView(back, lp(36, 38));
@@ -3160,7 +3162,7 @@ public class MainActivity extends Activity {
     home.setTypeface(TvUi.filled);
     home.setPadding(0, 0, 0, 0);
     home.setBackground(TvUi.focus(this, true));
-    home.setContentDescription("音乐库文件夹");
+    home.setContentDescription(tr("音乐库文件夹"));
     tabs.addView(home, lp(36, 38));
     TextView breadcrumb =
         label(current.path.isEmpty() ? "" : new File(current.path).getName(), 15, MUTED);
@@ -3189,7 +3191,7 @@ public class MainActivity extends Activity {
     TvUi.icon(view, cards ? "view_list" : "grid_view");
     view.setPadding(0, 0, 0, 0);
     view.setBackground(TvUi.focus(this, true));
-    view.setContentDescription(cards ? "切换列表视图" : "切换封面视图");
+    view.setContentDescription(cards ? tr("切换列表视图") : tr("切换封面视图"));
     pill.addView(view, lp(32, 30));
     if (!cards) {
       View divider = new View(this);
@@ -3199,15 +3201,15 @@ public class MainActivity extends Activity {
       columns.setPadding(d(8), 0, d(8), 0);
       columns.setBackground(TvUi.focus(this, true));
       columns.addView(TvUi.glyph(this, "tune", 17, TEXT), lp(20, 24));
-      columns.addView(label("列", 14, TEXT));
+      columns.addView(label(tr("列"), 14, TEXT));
       pill.addView(columns, lp(-2, 30));
       focus.add(columns, FocusRouter.CONTENT, 0, 3, "browse:columns");
-      columns.setContentDescription("歌曲列表列设置");
+      columns.setContentDescription(tr("歌曲列表列设置"));
       columns.setOnClickListener(
           v ->
               choice(
-                  "专辑列",
-                  new String[] {"显示", "隐藏"},
+                  tr("专辑列"),
+                  new String[] {tr("显示"), tr("隐藏")},
                   prefs().getBoolean("show_album_column", true) ? 0 : 1,
                   at -> {
                     prefs().edit().putBoolean("show_album_column", at == 0).apply();
@@ -3221,12 +3223,12 @@ public class MainActivity extends Activity {
     box.setGravity(Gravity.CENTER);
     stage.addView(box, new FrameLayout.LayoutParams(-1, -1));
     box.addView(TvUi.glyph(this, "folder_off", 64, 0xff5d5d5d), lp(76, 76));
-    TextView title = label("尚未配置音乐库文件夹", 20, TEXT);
+    TextView title = label(tr("尚未配置音乐库文件夹"), 20, TEXT);
     heading(title);
     title.setGravity(Gravity.CENTER);
     title.setPadding(0, d(12), 0, d(10));
     box.addView(title, lp(-1, -2));
-    TextView copy = label("打开“设置”添加文件夹", 15, MUTED);
+    TextView copy = label(tr("打开“设置”添加文件夹"), 15, MUTED);
     copy.setGravity(Gravity.CENTER);
     box.addView(copy, lp(-1, -2));
     LinearLayout action = row(this);
@@ -3234,17 +3236,17 @@ public class MainActivity extends Activity {
     action.setPadding(d(12), 0, d(12), 0);
     action.setBackground(TvUi.focus(this, true));
     action.addView(TvUi.glyph(this, "settings", 17, TEXT), lp(22, 24));
-    TextView text = label("打开“设置”", 15, TEXT);
+    TextView text = label(tr("打开“设置”"), 15, TEXT);
     text.setPadding(d(5), 0, 0, 0);
     action.addView(text);
     box.addView(action, lp(-2, 38));
     margin(action, 0, 0);
     ((LinearLayout.LayoutParams) action.getLayoutParams()).topMargin = d(14);
     focus.add(action, FocusRouter.CONTENT, 1, 0, "browse:settings");
-    action.setContentDescription("打开设置添加音乐库文件夹");
+    action.setContentDescription(tr("打开设置添加音乐库文件夹"));
     action.setOnClickListener(
         v -> {
-          Page page = new Page("settings", "设置", "settings");
+          Page page = new Page("settings", tr("设置"), "settings");
           page.tab = 0;
           push(page);
         });
@@ -3268,11 +3270,11 @@ public class MainActivity extends Activity {
       current.loaded = true;
     }
     if (!current.failure.isEmpty()) {
-      empty("无法打开文件夹", current.failure, "返回上一级", this::back);
+      empty(tr("无法打开文件夹"), current.failure, tr("返回上一级"), this::back);
       return;
     }
     if (!current.loaded) {
-      empty("正在读取文件夹", "支持常见音乐格式；可直接用遥控器打开。", null, null);
+      empty(tr("正在读取文件夹"), tr("支持常见音乐格式；可直接用遥控器打开。"), null, null);
       if (!current.loading) {
         Page target = current;
         target.loading = true;
@@ -3378,14 +3380,14 @@ public class MainActivity extends Activity {
               return true;
             });
     }
-    if (current.items.length() == 0) body.addView(label("文件夹中没有音乐或子文件夹。", 19, MUTED));
+    if (current.items.length() == 0) body.addView(label(tr("文件夹中没有音乐或子文件夹。"), 19, MUTED));
     contentRow += end - first;
     displayedItems = end;
     if (current.items.length() > 0) addSidePager(current.items.length());
   }
 
   private void openFolder(String path, boolean addHistory) {
-    Page p = new Page("browse", "浏览文件", "browse");
+    Page p = new Page("browse", tr("浏览文件"), "browse");
     p.path = path;
     p.restoreFocus = "browse:first";
     if (addHistory) push(p);
@@ -3403,35 +3405,35 @@ public class MainActivity extends Activity {
     settingValues.clear();
     settingRows.clear();
     settingGroup = null;
-    tabRow(new String[] {"音乐库", "播放", "界面", "服务", "关于"});
+    tabRow(new String[] {tr("音乐库"), tr("播放"), tr("界面"), tr("服务"), tr("关于")});
     scroll();
     if (current.tab == 1) {
       playbackSettings();
-      section("音频输出");
+      section(tr("音频输出"));
       String quality = prefs().getString("quality", "exhigh");
       String[] levels = {"standard", "higher", "exhigh", "lossless", "hires"};
-      String[] labels = {"标准 · 128 kbps", "较高 · 192 kbps", "极高 · 320 kbps", "无损", "Hi-Res"};
+      String[] labels = {tr("标准 · 128 kbps"), tr("较高 · 192 kbps"), tr("极高 · 320 kbps"), tr("无损"), "Hi-Res"};
       int selected = Arrays.asList(levels).indexOf(quality);
       setting(
-          "云端播放音质",
+          tr("云端播放音质"),
           labels[Math.max(0, selected)],
           () ->
               choice(
-                  "云端播放音质",
+                  tr("云端播放音质"),
                   labels,
                   selected,
                   at -> {
                     prefs().edit().putString("quality", levels[at]).apply();
                     render();
-                    message("下次播放时生效，实际音质取决于账号和曲目权限");
+                    message(tr("下次播放时生效，实际音质取决于账号和曲目权限"));
                   }));
       setting(
-          "播放模式",
-          service() == null ? "列表循环" : service().modeLabel(),
+          tr("播放模式"),
+          service() == null ? tr("列表循环") : service().modeLabel(),
           () ->
               choice(
-                  "播放模式",
-                  new String[] {"列表循环", "单曲循环", "随机播放"},
+                  tr("播放模式"),
+                  new String[] {tr("列表循环"), tr("单曲循环"), tr("随机播放")},
                   prefs().getInt("mode", 0),
                   at -> {
                     if (service() != null) service().setMode(at);
@@ -3441,20 +3443,20 @@ public class MainActivity extends Activity {
       android.media.AudioManager audio =
           (android.media.AudioManager) getSystemService(AUDIO_SERVICE);
       setting(
-          "系统音量",
+          tr("系统音量"),
           audio.getStreamVolume(android.media.AudioManager.STREAM_MUSIC)
               + " / "
               + audio.getStreamMaxVolume(android.media.AudioManager.STREAM_MUSIC),
           this::volumeDialog);
       setting(
-          "均衡器", prefs().getBoolean("eq_enabled", false) ? "已开启" : "已关闭", this::equalizerDialog);
+          tr("均衡器"), prefs().getBoolean("eq_enabled", false) ? tr("已开启") : tr("已关闭"), this::equalizerDialog);
       setting(
-          "睡眠定时",
-          service() != null && service().sleepDeadline > 0 ? "定时关闭中" : "未设置",
+          tr("睡眠定时"),
+          service() != null && service().sleepDeadline > 0 ? tr("定时关闭中") : tr("未设置"),
           () ->
               choice(
-                  "睡眠定时",
-                  new String[] {"关闭定时", "15 分钟", "30 分钟", "60 分钟", "90 分钟"},
+                  tr("睡眠定时"),
+                  new String[] {tr("关闭定时"), tr("15 分钟"), tr("30 分钟"), tr("60 分钟"), tr("90 分钟")},
                   -1,
                   at -> {
                     if (service() != null) service().sleep(new int[] {0, 15, 30, 60, 90}[at]);
@@ -3465,7 +3467,7 @@ public class MainActivity extends Activity {
     } else if (current.tab == 0) {
       librarySettings();
     } else if (current.tab == 3) {
-      section("网易云账号");
+      section(tr("网易云账号"));
       accountPanel();
     } else {
       aboutSettings();
@@ -3474,50 +3476,50 @@ public class MainActivity extends Activity {
 
   private void aboutSettings() {
     body.setPadding(d(72), 0, d(72), d(24));
-    section("关于");
+    section(tr("关于"));
     LinearLayout card = settingsCard();
-    aboutItem(card, "info", "Netodia TV", "版本 " + appVersion(), "", null);
+    aboutItem(card, "info", "Netodia TV", tr("版本 ") + appVersion(), "", null);
     aboutItem(
         card,
         "person",
-        "网易云音乐适配作者：HELPMEEADICE",
+        tr("网易云音乐适配作者：HELPMEEADICE"),
         "",
         "GitHub",
         () -> openProjectLink("https://github.com/HELPMEEADICE"));
     aboutItem(
         card,
         "person",
-        "UI 框架作者：Kenan Salar",
-        "",
+        tr("原作者：Kenan Salar"),
+        "Melodia → Tunebirch",
         "GitHub",
-        () -> openProjectLink("https://github.com/KenanSalar"));
-    aboutItem(card, "balance", "许可证", "AGPL-3.0-or-later", "查看", this::showLicense);
-    aboutItem(card, "waving_hand", "欢迎指南", "查看电视上的导航、播放和歌词操作。", "显示", this::remoteHelp);
+        () -> openProjectLink("https://github.com/KenanSalar/Tunebirch"));
+    aboutItem(card, "balance", tr("许可证"), "AGPL-3.0-or-later", tr("查看"), this::showLicense);
+    aboutItem(card, "waving_hand", tr("欢迎指南"), tr("查看电视上的导航、播放和歌词操作。"), tr("显示"), this::remoteHelp);
     if (card.getChildCount() == 0) card.setVisibility(View.GONE);
-    section("诊断");
+    section(tr("诊断"));
     LinearLayout diagnostics = settingsCard();
     aboutItem(
         diagnostics,
         "description",
-        "日志",
-        "查看本机运行和错误记录。",
-        "查看",
+        tr("日志"),
+        tr("查看本机运行和错误记录。"),
+        tr("查看"),
         () -> {
           files.execute(
               () -> {
                 String log = Diagnostics.read(this);
                 handler.post(
                     () -> {
-                      if (!destroyed) info("日志", log);
+                      if (!destroyed) info(tr("日志"), log);
                     });
               });
         });
     aboutItem(
         diagnostics,
         "bug_report",
-        "诊断报告",
-        "保存系统信息、设置和近期日志；不包含账号凭据或媒体链接。",
-        "保存",
+        tr("诊断报告"),
+        tr("保存系统信息、设置和近期日志；不包含账号凭据或媒体链接。"),
+        tr("保存"),
         () -> {
           files.execute(
               () -> {
@@ -3525,24 +3527,24 @@ public class MainActivity extends Activity {
                   String path = Diagnostics.save(this);
                   handler.post(
                       () -> {
-                        if (!destroyed) info("报告已保存", path);
+                        if (!destroyed) info(tr("报告已保存"), path);
                       });
                 } catch (Exception error) {
                   handler.post(
                       () -> {
-                        if (!destroyed) info("保存失败", "无法写入诊断报告，请检查电视存储空间。");
+                        if (!destroyed) info(tr("保存失败"), tr("无法写入诊断报告，请检查电视存储空间。"));
                       });
                 }
               });
         });
-    if (settingsMatch("详细日志", "记录更多运行细节。启用后重现问题，再保存报告。")) {
+    if (settingsMatch(tr("详细日志"), tr("记录更多运行细节。启用后重现问题，再保存报告。"))) {
       if (diagnostics.getChildCount() > 0) settingsDivider(diagnostics);
       boolean verbose = prefs().getBoolean("verbose_logging", false);
       toggleSetting(
           diagnostics,
           "tune",
-          "详细日志",
-          "记录更多运行细节。启用后重现问题，再保存报告。",
+          tr("详细日志"),
+          tr("记录更多运行细节。启用后重现问题，再保存报告。"),
           verbose,
           true,
           () -> {
@@ -3582,7 +3584,7 @@ public class MainActivity extends Activity {
     button.setBackground(shape);
     row.addView(button, lp(-2, 36));
     focus.add(row, FocusRouter.CONTENT, contentRow++, 0, "about:" + title);
-    row.setContentDescription(title + "，" + actionLabel);
+    row.setContentDescription(title + tr("，") + actionLabel);
     row.setOnClickListener(
         v -> {
           snapshot();
@@ -3594,17 +3596,20 @@ public class MainActivity extends Activity {
     try {
       startActivity(new Intent(Intent.ACTION_VIEW, android.net.Uri.parse(url)));
     } catch (ActivityNotFoundException error) {
-      info("GitHub 项目地址", url);
+      info(tr("GitHub 项目地址"), url);
     }
   }
 
   private void showLicense() {
     files.execute(
         () -> {
-          try (java.io.InputStream input = getAssets().open("LICENSE")) {
+          try (java.io.InputStream notice = getAssets().open("NOTICE");
+              java.io.InputStream input = getAssets().open("LICENSE")) {
             java.io.ByteArrayOutputStream output = new java.io.ByteArrayOutputStream();
             byte[] bytes = new byte[4096];
             int count;
+            while ((count = notice.read(bytes)) != -1) output.write(bytes, 0, count);
+            output.write(10);
             while ((count = input.read(bytes)) != -1) output.write(bytes, 0, count);
             String license = output.toString("UTF-8");
             handler.post(
@@ -3616,7 +3621,7 @@ public class MainActivity extends Activity {
                 () -> {
                   if (!destroyed)
                     info(
-                        "开源许可",
+                        tr("开源许可"),
                         "AGPL-3.0-or-later\n"
                             + "https://github.com/DPswxz/Netodia-TV/blob/main/LICENSE");
                 });
@@ -3626,11 +3631,11 @@ public class MainActivity extends Activity {
 
   // These names and icons correspond directly to the original Slint sections.
   private void librarySettings() {
-    section("音乐库文件夹");
+    section(tr("音乐库文件夹"));
     LinearLayout card = settingsCard();
     LinearLayout header = row(this);
     header.setPadding(d(16), d(16), d(16), d(16));
-    TextView title = label("管理文件夹", 17, TEXT);
+    TextView title = label(tr("管理文件夹"), 17, TEXT);
     heading(title);
     header.addView(title, new LinearLayout.LayoutParams(0, -2, 1));
     LinearLayout add = row(this);
@@ -3643,13 +3648,13 @@ public class MainActivity extends Activity {
     addStates.addState(new int[] {}, fill(this, ACCENT, 32));
     add.setBackground(addStates);
     add.addView(TvUi.glyph(this, "create_new_folder", 21, MANTLE), lp(24, 28));
-    TextView addLabel = label("添加文件夹", 16, MANTLE);
+    TextView addLabel = label(tr("添加文件夹"), 16, MANTLE);
     heading(addLabel);
     addLabel.setPadding(d(6), 0, 0, 0);
     add.addView(addLabel);
     header.addView(add, lp(-2, 38));
     focus.add(add, FocusRouter.CONTENT, contentRow++, 0, "settings:add-folder");
-    add.setContentDescription("添加文件夹");
+    add.setContentDescription(tr("添加文件夹"));
     add.setOnClickListener(v -> addLibraryFolder());
     card.addView(header, lp(-1, 70));
     settingsDivider(card);
@@ -3658,12 +3663,12 @@ public class MainActivity extends Activity {
       LinearLayout empty = column(this);
       empty.setGravity(Gravity.CENTER);
       empty.addView(TvUi.glyph(this, "folder_open", 36, MUTED), lp(48, 48));
-      TextView emptyTitle = label("尚未添加文件夹", 18, TEXT);
+      TextView emptyTitle = label(tr("尚未添加文件夹"), 18, TEXT);
       heading(emptyTitle);
       emptyTitle.setGravity(Gravity.CENTER);
       emptyTitle.setPadding(0, d(8), 0, d(8));
       empty.addView(emptyTitle);
-      TextView emptyDescription = label("添加用于扫描音乐文件的文件夹。", 15, MUTED);
+      TextView emptyDescription = label(tr("添加用于扫描音乐文件的文件夹。"), 15, MUTED);
       emptyDescription.setGravity(Gravity.CENTER);
       empty.addView(emptyDescription);
       card.addView(empty, lp(-1, 148));
@@ -3680,14 +3685,14 @@ public class MainActivity extends Activity {
             v ->
                 choice(
                     path,
-                    new String[] {"浏览文件夹", "从音乐库移除"},
+                    new String[] {tr("浏览文件夹"), tr("从音乐库移除")},
                     -1,
                     at -> {
                       if (at == 0) openFolder(path, true);
                       else
                         confirm(
-                            "移除文件夹？",
-                            "只移除音乐库目录，不删除文件。",
+                            tr("移除文件夹？"),
+                            tr("只移除音乐库目录，不删除文件。"),
                             () -> {
                               JSONArray next = new JSONArray();
                               for (int n = 0; n < folders.length(); n++)
@@ -3699,14 +3704,14 @@ public class MainActivity extends Activity {
                     }));
       }
     }
-    section("文件监视");
+    section(tr("文件监视"));
     LinearLayout watching = settingsCard();
     boolean watch = prefs().getBoolean("watch_files", true);
     toggleSetting(
         watching,
         "visibility",
-        "监视文件更改",
-        "自动检测音乐库文件夹中新增、移除或更改的文件。",
+        tr("监视文件更改"),
+        tr("自动检测音乐库文件夹中新增、移除或更改的文件。"),
         watch,
         true,
         () -> {
@@ -3725,7 +3730,7 @@ public class MainActivity extends Activity {
               if (!destroyed) showLibraryFolders(path, entries);
             });
           } catch (Exception e) {
-            handler.post(() -> info("无法读取文件夹", e.getMessage()));
+            handler.post(() -> info(tr("无法读取文件夹"), e.getMessage()));
           }
         });
   }
@@ -3738,10 +3743,10 @@ public class MainActivity extends Activity {
     LinearLayout panel = column(this);
     panel.setPadding(d(18), d(16), d(18), d(16));
     panel.setBackground(fill(this, MANTLE, 12));
-    TextView title = label("选择音乐文件夹", 22, TEXT);
+    TextView title = label(tr("选择音乐文件夹"), 22, TEXT);
     heading(title);
     panel.addView(title);
-    TextView location = label(path.equals("/storage") ? "电视与 USB 存储" : path, 14, MUTED);
+    TextView location = label(path.equals("/storage") ? tr("电视与 USB 存储") : path, 14, MUTED);
     location.setSingleLine();
     location.setEllipsize(TextUtils.TruncateAt.START);
     location.setPadding(0, d(6), 0, d(12));
@@ -3785,7 +3790,7 @@ public class MainActivity extends Activity {
     if (line != null) for (int i = folders.size() % 3; i > 0 && i < 3; i++)
       line.addView(new View(this), new LinearLayout.LayoutParams(0, d(86), 1));
     if (folders.isEmpty()) {
-      TextView empty = label("此目录没有子文件夹", 18, MUTED);
+      TextView empty = label(tr("此目录没有子文件夹"), 18, MUTED);
       empty.setGravity(Gravity.CENTER);
       grid.addView(empty, lp(-1, 100));
     }
@@ -3793,16 +3798,16 @@ public class MainActivity extends Activity {
     actions.setGravity(Gravity.RIGHT);
     actions.setPadding(d(4), d(12), d(4), d(4));
     panel.addView(actions, lp(-1, 60));
-    Button up = button(this, path.equals("/storage") ? "取消" : "上一级", () -> {
+    Button up = button(this, path.equals("/storage") ? tr("取消") : tr("上一级"), () -> {
       dialog.dismiss();
       if (!path.equals("/storage")) chooseLibraryFolder(parent);
     });
     up.setId(View.generateViewId());
     actions.addView(up, lp(112, 42));
-    Button add = button(this, "添加此文件夹", () -> {
+    Button add = button(this, tr("添加此文件夹"), () -> {
       JSONArray roots = MusicData.array(prefs().getString("library_folders", "[]"));
       for (int i = 0; i < roots.length(); i++) if (path.equals(roots.optString(i))) {
-        message("文件夹已添加"); return;
+        message(tr("文件夹已添加")); return;
       }
       roots.put(path);
       prefs().edit().putString("library_folders", roots.toString()).apply();
@@ -3884,30 +3889,30 @@ public class MainActivity extends Activity {
   }
 
   private void playbackSettings() {
-    section("播放");
+    section(tr("播放"));
     LinearLayout card = settingsCard();
     chipSetting(
         card,
         "animation",
-        "播放按钮动画",
-        new String[] {"无", "均衡器"},
+        tr("播放按钮动画"),
+        new String[] {tr("无"), tr("均衡器")},
         prefs().getInt("play_animation", 0),
         n -> {
           prefs().edit().putInt("play_animation", n).apply();
           render();
           updatePlayback();
         },
-        "播放音乐时播放按钮的视觉效果");
+        tr("播放音乐时播放按钮的视觉效果"));
     settingsDivider(card);
-    toggleSetting(card, "bar_chart", "可视化效果", "在“正在播放”界面显示音频可视化效果",
+    toggleSetting(card, "bar_chart", tr("可视化效果"), tr("在“正在播放”界面显示音频可视化效果"),
         prefs().getBoolean("visualizer_enabled", false), true,
         () -> selectVisualization(prefs().getBoolean("visualizer_enabled", false) ? 0 : prefs().getInt("visualizer_style", 0) + 1));
     settingsDivider(card);
-    chipSetting(card, "show_chart", "可视化样式", new String[] {"频谱条", "镜像", "波形"},
+    chipSetting(card, "show_chart", tr("可视化样式"), new String[] {tr("频谱条"), tr("镜像"), tr("波形")},
         prefs().getInt("visualizer_style", 0), n -> {
           prefs().edit().putInt("visualizer_style", n).apply();
           snapshot(); render();
-        }, "选择音频可视化的绘制方式");
+        }, tr("选择音频可视化的绘制方式"));
   }
 
   private LinearLayout settingsCard() {
@@ -3973,7 +3978,7 @@ public class MainActivity extends Activity {
           }
         };
     row.addView(toggle, lp(52, 32));
-    row.setContentDescription(title + "，" + (available ? (checked ? "开启" : "关闭") : "暂不可用"));
+    row.setContentDescription(title + tr("，") + (available ? (checked ? tr("开启") : tr("关闭")) : tr("暂不可用")));
     focus.add(row, FocusRouter.CONTENT, contentRow++, 0, "setting:" + title);
     row.setOnClickListener(v -> action.run());
   }
@@ -3999,14 +4004,25 @@ public class MainActivity extends Activity {
   }
 
   private void appearance() {
-    section("界面缩放");
+    String[] languages = {tr("跟随系统"), "简体中文", "English"};
+    int language = prefs().getInt("language", 0);
     descriptiveSetting(
-        "字体和界面大小",
-        "同步缩放字体和控件，在系统显示缩放的基础上立即生效。",
+        tr("选择首选语言"), "简体中文 / English", languages[language],
+        () -> choice(tr("选择首选语言"), languages, language, n -> {
+          if (n == language) return;
+          prefs().edit().putInt("language", n).apply();
+          TvLanguage.select(n);
+          current.query = "";
+          recreate();
+        }));
+    section(tr("界面缩放"));
+    descriptiveSetting(
+        tr("字体和界面大小"),
+        tr("同步缩放字体和控件，在系统显示缩放的基础上立即生效。"),
         prefs().getInt("ui_scale", 100) + "%",
         () ->
             choice(
-                "字体和界面大小",
+                tr("字体和界面大小"),
                 new String[] {"80%", "90%", "100%", "110%", "125%", "150%"},
                 -1,
                 n -> {
@@ -4016,7 +4032,7 @@ public class MainActivity extends Activity {
                       .apply();
                   reloadShell();
                 }));
-    section("外观");
+    section(tr("外观"));
     LinearLayout card = settingsCard();
     ArrayList<String> themeNames = new ArrayList<>();
     int selectedTheme = 0;
@@ -4029,7 +4045,7 @@ public class MainActivity extends Activity {
     chipSetting(
         card,
         "brush",
-        "主题",
+        tr("主题"),
         themeNames.toArray(new String[0]),
         selectedTheme,
         n -> {
@@ -4057,29 +4073,29 @@ public class MainActivity extends Activity {
         JSONObject v = variants.optJSONObject(i);
         String id = v.optString("id");
         ids.add(id);
-        names.add(id.equals("dark") ? "深色" : id.equals("light") ? "浅色" : v.optString("name"));
+        names.add(id.equals("dark") ? tr("深色") : id.equals("light") ? tr("浅色") : v.optString("name"));
       }
     ids.add("system");
-    names.add("跟随系统");
+    names.add(tr("跟随系统"));
     String active = prefs().getString("variant", theme.optString("defaultVariant", "dark"));
     chosen = Math.max(0, ids.indexOf(active));
     chipSetting(
         card,
         "palette",
-        "主题变体",
+        tr("主题变体"),
         names.toArray(new String[0]),
         chosen,
         n -> {
           prefs().edit().putString("variant", ids.get(n)).apply();
           reloadShell();
         });
-    section("歌词");
+    section(tr("歌词"));
     setting(
-        "歌词字号",
+        tr("歌词字号"),
         prefs().getInt("lyric_size", 36) + " sp",
         () ->
             choice(
-                "歌词字号",
+                tr("歌词字号"),
                 new String[] {"26", "30", "36", "42"},
                 -1,
                 n -> {
@@ -4087,23 +4103,23 @@ public class MainActivity extends Activity {
                   render();
                 }));
     setting(
-        "显示翻译",
-        prefs().getBoolean("lyric_translation", true) ? "开启" : "关闭",
-        () -> choice("显示翻译", new String[] {"开启", "关闭"}, prefs().getBoolean("lyric_translation", true) ? 0 : 1, at -> {
+        tr("显示翻译"),
+        prefs().getBoolean("lyric_translation", true) ? tr("开启") : tr("关闭"),
+        () -> choice(tr("显示翻译"), new String[] {tr("开启"), tr("关闭")}, prefs().getBoolean("lyric_translation", true) ? 0 : 1, at -> {
           prefs().edit().putBoolean("lyric_translation", at == 0).apply();
-          updateSettingValue("显示翻译", at == 0 ? "开启" : "关闭");
+          updateSettingValue(tr("显示翻译"), at == 0 ? tr("开启") : tr("关闭"));
           paintedLyrics = null;
           lastLyric = -2;
           updatePlayback();
         }));
-    lyricToggleSetting("显示罗马字转写", "lyric_romanization", false);
-    lyricToggleSetting("在线搜索歌词", "lyric_online", true);
+    lyricToggleSetting(tr("显示罗马字转写"), "lyric_romanization", false);
+    lyricToggleSetting(tr("在线搜索歌词"), "lyric_online", true);
     setting(
-        "歌词时间偏移",
+        tr("歌词时间偏移"),
         prefs().getInt("lyric_offset", 0) + " ms",
         () ->
             rangeDialog(
-                "歌词时间偏移（毫秒）",
+                tr("歌词时间偏移（毫秒）"),
                 -5000,
                 5000,
                 prefs().getInt("lyric_offset", 0),
@@ -4115,10 +4131,10 @@ public class MainActivity extends Activity {
   }
 
   private void lyricToggleSetting(String title, String preference, boolean reload) {
-    setting(title, prefs().getBoolean(preference, true) ? "开启" : "关闭", () ->
-        choice(title, new String[] {"开启", "关闭"}, prefs().getBoolean(preference, true) ? 0 : 1, at -> {
+    setting(title, prefs().getBoolean(preference, true) ? tr("开启") : tr("关闭"), () ->
+        choice(title, new String[] {tr("开启"), tr("关闭")}, prefs().getBoolean(preference, true) ? 0 : 1, at -> {
           prefs().edit().putBoolean(preference, at == 0).apply();
-          updateSettingValue(title, at == 0 ? "开启" : "关闭");
+          updateSettingValue(title, at == 0 ? tr("开启") : tr("关闭"));
           if (reload && service() != null) service().reloadLyrics();
           paintedLyrics = null;
           lastLyric = -2;
@@ -4201,50 +4217,27 @@ public class MainActivity extends Activity {
   }
 
   private String settingIcon(String title) {
-    switch (title) {
-      case "选择首选语言":
-        return "translate";
-      case "字体和界面大小":
-        return "tune";
-      case "系统音量":
-        return "volume_up";
-      case "均衡器":
-        return "graphic_eq";
-      case "云端播放音质":
-        return "graphic_eq";
-      case "播放模式":
-        return "repeat";
-      case "睡眠定时":
-        return "bedtime";
-      case "停止播放并退出":
-        return "stop";
-      case "扫描本地音乐":
-        return "library_music";
-      case "浏览音乐文件":
-        return "folder_open";
-      case "当前账号":
-        return "person";
-      case "扫码登录":
-        return "qr_code";
-      case "退出账号":
-        return "logout";
-      case "查看许可":
-        return "balance";
-      case "歌词字号":
-        return "lyric_icon_size";
-      case "显示翻译":
-        return "lyric_icon_translation";
-      case "显示罗马字转写":
-        return "translate";
-      case "在线搜索歌词":
-        return "lyric_icon_search";
-      case "歌词时间偏移":
-        return "history";
-      case "遥控器帮助":
-        return "info";
-      default:
-        throw new IllegalArgumentException("Missing explicit settings icon: " + title);
-    }
+    if (title.equals(tr("选择首选语言"))) return "translate";
+    if (title.equals(tr("字体和界面大小"))) return "tune";
+    if (title.equals(tr("系统音量"))) return "volume_up";
+    if (title.equals(tr("均衡器"))) return "graphic_eq";
+    if (title.equals(tr("云端播放音质"))) return "graphic_eq";
+    if (title.equals(tr("播放模式"))) return "repeat";
+    if (title.equals(tr("睡眠定时"))) return "bedtime";
+    if (title.equals(tr("停止播放并退出"))) return "stop";
+    if (title.equals(tr("扫描本地音乐"))) return "library_music";
+    if (title.equals(tr("浏览音乐文件"))) return "folder_open";
+    if (title.equals(tr("当前账号"))) return "person";
+    if (title.equals(tr("扫码登录"))) return "qr_code";
+    if (title.equals(tr("退出账号"))) return "logout";
+    if (title.equals(tr("查看许可"))) return "balance";
+    if (title.equals(tr("歌词字号"))) return "lyric_icon_size";
+    if (title.equals(tr("显示翻译"))) return "lyric_icon_translation";
+    if (title.equals(tr("显示罗马字转写"))) return "translate";
+    if (title.equals(tr("在线搜索歌词"))) return "lyric_icon_search";
+    if (title.equals(tr("歌词时间偏移"))) return "history";
+    if (title.equals(tr("遥控器帮助"))) return "info";
+    throw new IllegalArgumentException("Missing explicit settings icon: " + title);
   }
 
   private void descriptiveSetting(String title, String description, String value, Runnable action) {
@@ -4287,7 +4280,7 @@ public class MainActivity extends Activity {
           snapshot();
           action.run();
         });
-    row.setContentDescription(title + "，" + value);
+    row.setContentDescription(title + tr("，") + value);
     settingValues.put(title, selected);
     settingRows.put(title, row);
   }
@@ -4301,11 +4294,11 @@ public class MainActivity extends Activity {
     android.view.ViewGroup.LayoutParams params = box.getLayoutParams();
     params.width = Math.max(d(128), (int) Math.ceil(label.getPaint().measureText(value)) + d(60));
     box.setLayoutParams(params);
-    row.setContentDescription(title + "，" + value);
+    row.setContentDescription(title + tr("，") + value);
   }
 
   private void visualizationMenu() {
-    choice("可视化样式", new String[] {"关", "频谱条", "镜像", "波形"},
+    choice(tr("可视化样式"), new String[] {tr("关"), tr("频谱条"), tr("镜像"), tr("波形")},
         prefs().getBoolean("visualizer_enabled", false) ? prefs().getInt("visualizer_style", 0) + 1 : 0,
         this::selectVisualization);
   }
@@ -4335,21 +4328,21 @@ public class MainActivity extends Activity {
     PlaybackService player = service();
     int count = player == null ? 0 : player.equalizerBands();
     if (count == 0) {
-      info("均衡器暂不可用", "请先播放一首音乐再试。部分电视音频输出不提供均衡器控制。");
+      info(tr("均衡器暂不可用"), tr("请先播放一首音乐再试。部分电视音频输出不提供均衡器控制。"));
       return;
     }
     ArrayList<String> entries = new ArrayList<>();
     ArrayList<String> bands = new ArrayList<>();
-    entries.add(prefs().getBoolean("eq_enabled", false) ? "关闭均衡器" : "开启均衡器");
+    entries.add(prefs().getBoolean("eq_enabled", false) ? tr("关闭均衡器") : tr("开启均衡器"));
     for (int i = 0; i < count; i++) {
       int hz = player.bandHz(i);
       String name = hz >= 1000 ? String.format(Locale.ROOT, "%.1f kHz", hz / 1000.0) : hz + " Hz";
       bands.add(name);
       entries.add(name + "   " + prefs().getInt("eq_band_" + i, 0) + " dB");
     }
-    entries.add("恢复平直");
+    entries.add(tr("恢复平直"));
     choice(
-        "均衡器",
+        tr("均衡器"),
         entries.toArray(new String[0]),
         -1,
         at -> {
@@ -4410,7 +4403,7 @@ public class MainActivity extends Activity {
     tabs.setVisibility(View.GONE);
     header.setVisibility(View.GONE);
     scroll();
-    section("网易云账号");
+    section(tr("网易云账号"));
     accountPanel();
   }
 
@@ -4451,7 +4444,7 @@ public class MainActivity extends Activity {
   private void switchSavedAccount(long id) {
     if (accountRestoring || loginBusy) return;
     accountRestoring = true;
-    message("正在切换账号…");
+    message(tr("正在切换账号…"));
     backend.switchAccount(id, (data, error) -> {
       accountRestoring = false;
       if (error != null) { message(error); return; }
@@ -4466,14 +4459,14 @@ public class MainActivity extends Activity {
       syncingFavorites = false;
       syncFavorites(); TvUi.setText(accountLabel, nickname);
       current.restoreFocus = "login:logout";
-      render(); message("已切换账号");
+      render(); message(tr("已切换账号"));
     });
   }
 
   private void accountPanel() {
     accountPrimaryPanel();
     if (current.addAccount) return;
-    section("其他账号");
+    section(tr("其他账号"));
     JSONArray saved = backend.savedAccounts();
     int count = 0;
     for (int i = 0; i < saved.length(); i++) if (saved.optJSONObject(i).optLong("id") != accountId) count++;
@@ -4481,13 +4474,13 @@ public class MainActivity extends Activity {
     accounts.setPadding(d(16), d(8), d(16), d(8));
     LinearLayout addRow = row(this);
     addRow.setGravity(Gravity.CENTER_VERTICAL);
-    TextView summary = label(count == 0 ? "暂无其他账号" : "已保存 " + count + " 个账号", 16, MUTED);
+    TextView summary = label(count == 0 ? tr("暂无其他账号") : tr("已保存 ") + count + tr(" 个账号"), 16, MUTED);
     addRow.addView(summary, new LinearLayout.LayoutParams(0, -2, 1));
     accounts.addView(addRow, lp(-1, 56));
-    addRow.addView(accountAction("person_add", "添加账号", () -> {
+    addRow.addView(accountAction("person_add", tr("添加账号"), () -> {
       if (accountRestoring || loginBusy) return;
       Runnable open = () -> {
-        Page page = new Page("login", "添加账号", "settings"); page.addAccount = true;
+        Page page = new Page("login", tr("添加账号"), "settings"); page.addAccount = true;
         page.restoreFocus = "login:method:" + loginMethod; push(page);
       };
       if (accountId == 0) open.run();
@@ -4504,14 +4497,14 @@ public class MainActivity extends Activity {
       LinearLayout line = row(this);
       line.setPadding(0, d(12), 0, d(12));
       accounts.addView(line, lp(-1, 64));
-      TextView name = label(account.optString("nickname", "网易云账号"), 18, TEXT);
+      TextView name = label(account.optString("nickname", tr("网易云账号")), 18, TEXT);
       name.setSingleLine(); name.setEllipsize(TextUtils.TruncateAt.END);
       name.setPadding(0, 0, d(16), 0);
       line.addView(name, new LinearLayout.LayoutParams(0, -2, 1));
-      line.addView(accountAction("swap_horiz", "切换到此账号", () -> switchSavedAccount(id), contentRow, 0, "account:switch:" + id, false), lp(-2, 38));
-      View remove = accountAction("logout", "退出此账号", () -> {
+      line.addView(accountAction("swap_horiz", tr("切换到此账号"), () -> switchSavedAccount(id), contentRow, 0, "account:switch:" + id, false), lp(-2, 38));
+      View remove = accountAction("logout", tr("退出此账号"), () -> {
         if (accountRestoring || loginBusy) return;
-        backend.forgetAccount(id); current.restoreFocus = "account:add"; render(); message("已退出此账号");
+        backend.forgetAccount(id); current.restoreFocus = "account:add"; render(); message(tr("已退出此账号"));
       }, contentRow++, 1, "account:remove:" + id, false);
       LinearLayout.LayoutParams params = lp(-2, 38); params.leftMargin = d(10); line.addView(remove, params);
     }
@@ -4521,23 +4514,23 @@ public class MainActivity extends Activity {
     LinearLayout card = settingsCard();
     card.setPadding(d(16), d(14), d(16), d(16));
     if (accountId != 0 && !current.addAccount) {
-      TextView title = label("网易云音乐账号", 20, TEXT); heading(title); card.addView(title);
+      TextView title = label(tr("网易云音乐账号"), 20, TEXT); heading(title); card.addView(title);
       TextView name = label(nickname, 17, MUTED); name.setPadding(0, d(8), 0, d(12)); card.addView(name);
       LinearLayout footer = row(this); footer.setGravity(Gravity.RIGHT); card.addView(footer, lp(-1, 46));
-      footer.addView(accountAction("logout", "退出登录", () -> confirm("退出网易云账号？", "本机收藏和本地音乐会保留。", () ->
+      footer.addView(accountAction("logout", tr("退出登录"), () -> confirm(tr("退出网易云账号？"), tr("本机收藏和本地音乐会保留。"), () ->
           request("logout", Backend.json(), (data, error) -> {
             if (error != null) { message(error); return; }
-            accountId = 0; nickname = "未登录";
+            accountId = 0; nickname = tr("未登录");
             prefs().edit().putLong("active_account", 0).apply();
             backend.clearSession(); pageCache.clear(); TvUi.setText(accountLabel, nickname);
             current.restoreFocus = "login:method:" + loginMethod; render();
           })), contentRow++, 0, "login:logout", false), lp(-2, 38));
       return;
     }
-    TextView intro = label("连接账号以使用个性化推荐、收藏和播放权限", 16, MUTED);
+    TextView intro = label(tr("连接账号以使用个性化推荐、收藏和播放权限"), 16, MUTED);
     intro.setPadding(0, 0, 0, d(12)); card.addView(intro);
     LinearLayout methods = row(this); card.addView(methods, lp(-1, 44));
-    String[] labels = {"手机号", "邮箱", "二维码"}, icons = {"call", "mail", "qr_code"};
+    String[] labels = {tr("手机号"), tr("邮箱"), tr("二维码")}, icons = {"call", "mail", "qr_code"};
     for (int i = 0; i < labels.length; i++) {
       final int at = i;
       View choice = accountAction(icons[i], labels[i], () -> {
@@ -4550,18 +4543,18 @@ public class MainActivity extends Activity {
     contentRow++;
     if (loginMethod == 2) { accountQr(card); return; }
     final int method = loginMethod;
-    TvInput country = method == 0 ? accountField(card, "国家/地区代码", "86", android.text.InputType.TYPE_CLASS_PHONE, "86") : null;
-    TvInput identity = accountField(card, method == 0 ? "手机号" : "邮箱", method == 0 ? "输入手机号" : "输入邮箱地址",
+    TvInput country = method == 0 ? accountField(card, tr("国家/地区代码"), "86", android.text.InputType.TYPE_CLASS_PHONE, "86") : null;
+    TvInput identity = accountField(card, method == 0 ? tr("手机号") : tr("邮箱"), method == 0 ? tr("输入手机号") : tr("输入邮箱地址"),
         method == 0 ? android.text.InputType.TYPE_CLASS_PHONE : android.text.InputType.TYPE_CLASS_TEXT | android.text.InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS, "");
-    TvInput password = accountField(card, "密码", "输入密码", android.text.InputType.TYPE_CLASS_TEXT | android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD, "");
+    TvInput password = accountField(card, tr("密码"), tr("输入密码"), android.text.InputType.TYPE_CLASS_TEXT | android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD, "");
     LinearLayout footer = row(this); footer.setGravity(Gravity.RIGHT);
     LinearLayout.LayoutParams footerParams = lp(-1, 52); footerParams.topMargin = d(8); card.addView(footer, footerParams);
     Page source = current;
-    View submit = accountAction("login", "登录", () -> {
+    View submit = accountAction("login", tr("登录"), () -> {
       if (loginBusy) return;
       String account = identity.getText().toString().trim();
       String secret = password.getText().toString();
-      if (account.isEmpty() || secret.isEmpty()) { message("请输入账号和密码"); return; }
+      if (account.isEmpty() || secret.isEmpty()) { message(tr("请输入账号和密码")); return; }
       loginBusy = true;
       JSONObject args = Backend.json("identity", account, "password", secret, "country", country == null ? "86" : country.getText().toString().trim());
       password.setText("");
@@ -4594,10 +4587,10 @@ public class MainActivity extends Activity {
     LinearLayout.LayoutParams qrParams = lp(qrSize, qrSize); qrParams.gravity = Gravity.CENTER_HORIZONTAL;
     qrParams.topMargin = d(12); panel.addView(image, qrParams);
     image.setBackgroundColor(Color.WHITE);
-    TextView state = label("正在获取二维码…", 15, MUTED);
+    TextView state = label(tr("正在获取二维码…"), 15, MUTED);
     state.setGravity(Gravity.CENTER); state.setPadding(0, d(8), 0, d(8)); panel.addView(state);
     LinearLayout footer = row(this); footer.setGravity(Gravity.CENTER); panel.addView(footer, lp(-1, 44));
-    footer.addView(accountAction("refresh", "刷新二维码", () -> { snapshot(); render(); }, contentRow++, 0, "login:refresh", true), lp(-2, 38));
+    footer.addView(accountAction("refresh", tr("刷新二维码"), () -> { snapshot(); render(); }, contentRow++, 0, "login:refresh", true), lp(-2, 38));
     request(
         "qr",
         Backend.json(),
@@ -4605,7 +4598,7 @@ public class MainActivity extends Activity {
           if (token != qrVersion || current != target) return;
           if (error != null) {
             TvUi.setText(state, error);
-            message("获取二维码失败，选择刷新重试");
+            message(tr("获取二维码失败，选择刷新重试"));
             return;
           }
           JSONObject qr = (JSONObject) data;
@@ -4623,7 +4616,7 @@ public class MainActivity extends Activity {
                     bitmap.setPixel((x + 4) * scale + xx, (y + 4) * scale + yy, Color.BLACK);
           }
           image.setImageBitmap(bitmap);
-          TvUi.setText(state, "等待扫码…");
+          TvUi.setText(state, tr("等待扫码…"));
           pollLogin(qr.optString("key"), token, target, state, 0);
         });
   }
@@ -4643,17 +4636,17 @@ public class MainActivity extends Activity {
                 if (error != null) {
                   TvUi.setText(state, error);
                   if (failures < 2) pollLogin(key, token, target, state, failures + 1);
-                  else message("连接中断，选择刷新二维码重试");
+                  else message(tr("连接中断，选择刷新二维码重试"));
                   return;
                 }
                 String result = ((JSONObject) data).optString("status");
                 if (result.equals("expired")) {
-                  TvUi.setText(state, "二维码已过期，请选择上方刷新");
+                  TvUi.setText(state, tr("二维码已过期，请选择上方刷新"));
                   return;
                 }
                 if (result.equals("authorized")) {
                   backend.saveSession();
-                  TvUi.setText(state, "登录成功，正在读取账号…");
+                  TvUi.setText(state, tr("登录成功，正在读取账号…"));
                   request(
                       "account",
                       Backend.json(),
@@ -4675,13 +4668,13 @@ public class MainActivity extends Activity {
                         target.addAccount = false;
                         if (current == target) {
                           if (target.type.equals("settings")) { current.restoreFocus = "login:logout"; render(); }
-                          else navigate(new Page("library", "我的音乐", "library"), true);
-                          message("欢迎回来，" + nickname);
+                          else navigate(new Page("library", tr("我的音乐"), "library"), true);
+                          message(tr("欢迎回来，") + nickname);
                         }
                       });
                   return;
                 }
-                TvUi.setText(state, result.equals("confirming") ? "已扫描，请在手机上确认" : "等待扫码…");
+                TvUi.setText(state, result.equals("confirming") ? tr("已扫描，请在手机上确认") : tr("等待扫码…"));
                 pollLogin(key, token, target, state, 0);
               });
         },
@@ -4807,7 +4800,7 @@ public class MainActivity extends Activity {
       width = Math.max(width, (int) Math.ceil(text.getPaint().measureText(options[i])) + d(32));
       entries.addView(option, lp(-1, 44));
       controls.add(option);
-      option.setContentDescription(options[i] + (i == selected ? "，已选中" : ""));
+      option.setContentDescription(options[i] + (i == selected ? tr("，已选中") : ""));
       option.setOnClickListener(
           v -> {
             dialog.dismiss();
@@ -4909,9 +4902,9 @@ public class MainActivity extends Activity {
     scroll.setOverScrollMode(View.OVER_SCROLL_NEVER);
     LinearLayout words = column(this);
     scroll.addView(words);
-    if (title.equals("遥控器操作")) {
+    if (title.equals(tr("遥控器操作"))) {
       for (String line : message.split("\n")) {
-        int colon = line.indexOf('：');
+        int colon = Math.max(line.indexOf('：'), line.indexOf(':'));
         if (colon < 0) {
           TextView note = label(line, 14, MUTED);
           note.setPadding(0, d(10), 0, d(4));
@@ -4940,13 +4933,13 @@ public class MainActivity extends Activity {
     actions.setGravity(Gravity.RIGHT);
     actions.setPadding(d(4), d(18), d(4), d(4));
     panel.addView(actions, lp(-1, 64));
-    Button close = button(this, confirmAction == null ? "知道了" : "取消", dialog::dismiss);
+    Button close = button(this, confirmAction == null ? tr("知道了") : tr("取消"), dialog::dismiss);
     close.setId(View.generateViewId());
     close.setBackground(TvUi.focus(this, false));
     actions.addView(close, lp(112, 42));
     Button accept = null;
     if (confirmAction != null) {
-      accept = button(this, "确定", () -> { dialog.dismiss(); handler.post(confirmAction); });
+      accept = button(this, tr("确定"), () -> { dialog.dismiss(); handler.post(confirmAction); });
       accept.setId(View.generateViewId());
       accept.setBackground(TvUi.focus(this, false));
       LinearLayout.LayoutParams acceptParams = lp(112, 42); acceptParams.leftMargin = d(12);
@@ -5006,8 +4999,8 @@ public class MainActivity extends Activity {
         new AlertDialog.Builder(this)
             .setTitle(title)
             .setView(box)
-            .setNegativeButton("取消", null)
-            .setPositiveButton("搜索", null)
+            .setNegativeButton(tr("取消"), null)
+            .setPositiveButton(tr("搜索"), null)
             .create();
     showModal(dialog);
     Window inputWindow = dialog.getWindow();
@@ -5029,8 +5022,8 @@ public class MainActivity extends Activity {
     Runnable submit =
         () -> {
           String query = input.getText().toString().trim();
-          if (query.isEmpty() && !title.startsWith("筛选") && !title.equals("搜索设置")) {
-            input.setError("请输入关键词");
+          if (query.isEmpty() && !title.startsWith(tr("筛选")) && !title.equals(tr("搜索设置"))) {
+            input.setError(tr("请输入关键词"));
             input.requestFocus();
             return;
           }
@@ -5080,7 +5073,7 @@ public class MainActivity extends Activity {
     range.setBackground(TvUi.focus(this, true));
     range.setThumbTintList(ColorStateList.valueOf(ACCENT));
     range.setProgressTintList(ColorStateList.valueOf(ACCENT));
-    range.setContentDescription(title + "，左右键调整");
+    range.setContentDescription(title + tr("，左右键调整"));
     box.addView(range, lp(-1, 64));
 
     range.setOnSeekBarChangeListener(
@@ -5097,9 +5090,9 @@ public class MainActivity extends Activity {
         new AlertDialog.Builder(this)
             .setTitle(title)
             .setView(box)
-            .setNegativeButton("取消", null)
+            .setNegativeButton(tr("取消"), null)
             .setPositiveButton(
-                "确定", (d, w) -> callback.choose(minimum + range.getProgress() * step))
+                tr("确定"), (d, w) -> callback.choose(minimum + range.getProgress() * step))
             .create();
     showModal(dialog);
     range.setFocusableInTouchMode(true);
@@ -5117,7 +5110,7 @@ public class MainActivity extends Activity {
   private void setSeekEditing(boolean editing) {
     seekEditing = editing;
     if (progress == null) return;
-    progress.setContentDescription(editing ? "调整播放进度，左右键快退快进，确定或返回退出" : "播放进度，确定后调整，左右键移动焦点");
+    progress.setContentDescription(editing ? tr("调整播放进度，左右键快退快进，确定或返回退出") : tr("播放进度，确定后调整，左右键移动焦点"));
     progress.setActivated(editing);
   }
 
@@ -5151,7 +5144,7 @@ public class MainActivity extends Activity {
             audio.setStreamVolume(
                 android.media.AudioManager.STREAM_MUSIC, Math.max(0, Math.min(max, value)), 0);
             TvUi.setText(amount, Math.round(100f * value() / Math.max(1, max)) + "%");
-            setContentDescription("音量 " + value() + " / " + max + "，上下键调整");
+            setContentDescription(tr("音量 ") + value() + " / " + max + tr("，上下键调整"));
             invalidate();
           }
 
@@ -5201,7 +5194,7 @@ public class MainActivity extends Activity {
             return true;
           }
         };
-    slider.setContentDescription("音量，上下键调整");
+    slider.setContentDescription(tr("音量，上下键调整"));
     slider.setFocusableInTouchMode(true);
     slider.setBackgroundColor(Color.TRANSPARENT);
     TvUi.setText(
@@ -5239,7 +5232,7 @@ public class MainActivity extends Activity {
           if (current == source) {
             current.restoreFocus = originKey;
             if (current.type.equals("settings"))
-              updateSettingValue("系统音量", audio.getStreamVolume(android.media.AudioManager.STREAM_MUSIC) + " / " + max);
+              updateSettingValue(tr("系统音量"), audio.getStreamVolume(android.media.AudioManager.STREAM_MUSIC) + " / " + max);
             if (origin != null && origin.isAttachedToWindow()) origin.requestFocus();
           }
         });
@@ -5251,15 +5244,15 @@ public class MainActivity extends Activity {
 
   private void remoteHelp() {
     info(
-        "遥控器操作",
-        "上下左右：在侧栏、卡片、歌曲和播放栏之间移动\n"
-            + "确定：打开或播放\n"
-            + "长按确定 / 菜单：歌曲操作与队列管理\n"
-            + "返回：关闭弹窗、返回上级并恢复焦点\n"
-            + "进度条：确定后左右快退 / 快进，确定或返回退出调整\n"
-            + "歌词区：上下选择歌词，确定定位到所选句\n"
-            + "播放键：播放 / 暂停；切歌键：上一首 / 下一首\n"
-            + "上下键可离开进度条和歌词区，避免焦点被困住。");
+        tr("遥控器操作"),
+        tr("上下左右：在侧栏、卡片、歌曲和播放栏之间移动\n")
+            + tr("确定：打开或播放\n")
+            + tr("长按确定 / 菜单：歌曲操作与队列管理\n")
+            + tr("返回：关闭弹窗、返回上级并恢复焦点\n")
+            + tr("进度条：确定后左右快退 / 快进，确定或返回退出调整\n")
+            + tr("歌词区：上下选择歌词，确定定位到所选句\n")
+            + tr("播放键：播放 / 暂停；切歌键：上一首 / 下一首\n")
+            + tr("上下键可离开进度条和歌词区，避免焦点被困住。"));
   }
 
   private final Runnable attachService =
@@ -5309,7 +5302,7 @@ public class MainActivity extends Activity {
       playButton.setForeground(new PlaybackBarsDrawable(MANTLE));
     if (!animate && playButton.getForeground() != null) playButton.setForeground(null);
     if (animate) TvUi.setText(playButton, "");
-    playButton.setContentDescription(s.loading ? "加载中" : s.playing() ? "暂停" : "播放");
+    playButton.setContentDescription(s.loading ? tr("加载中") : s.playing() ? tr("暂停") : tr("播放"));
     TvUi.setText(modeButton, s.mode() == 1 ? "repeat_one" : "repeat");
     shuffleButton.setTextColor(s.mode() == 2 ? ACCENT : TEXT);
     boolean favorite = s.hasSong() && MusicData.favorite(this, s.song());
@@ -5400,8 +5393,8 @@ public class MainActivity extends Activity {
       }
       if (key == KeyEvent.KEYCODE_DPAD_DOWN || key == KeyEvent.KEYCODE_DPAD_UP) {
         setSeekEditing(false);
-        if (key == KeyEvent.KEYCODE_DPAD_DOWN) focus.focus("player:循环模式");
-        else focus.focus("player:播放 / 暂停");
+        if (key == KeyEvent.KEYCODE_DPAD_DOWN) focus.focus(tr("player:循环模式"));
+        else focus.focus(tr("player:播放 / 暂停"));
         return true;
       }
       if (seekEditing
@@ -5481,7 +5474,7 @@ public class MainActivity extends Activity {
       return;
     }
     if (!current.type.equals("library")) {
-      navigate(new Page("library", "我的音乐库", "library"), true);
+      navigate(new Page("library", tr("我的音乐库"), "library"), true);
       focus.focus("nav:library");
       return;
     }
@@ -5493,13 +5486,13 @@ public class MainActivity extends Activity {
     dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
     LinearLayout panel = column(this);
     panel.setPadding(d(20), d(18), d(20), d(18));
-    TextView title = label("离开 Netodia？", 23, TEXT);
+    TextView title = label(tr("离开 Netodia？"), 23, TEXT);
     heading(title);
     title.setPadding(d(8), 0, 0, d(16));
     panel.addView(title);
     String[] icons = {"play_arrow", "home", "stop"};
-    String[] names = {"继续聆听", "返回电视桌面", "停止播放并退出"};
-    String[] notes = {"关闭此菜单", "音乐继续在后台播放", "停止音乐并关闭应用"};
+    String[] names = {tr("继续聆听"), tr("返回电视桌面"), tr("停止播放并退出")};
+    String[] notes = {tr("关闭此菜单"), tr("音乐继续在后台播放"), tr("停止音乐并关闭应用")};
     ArrayList<View> actions = new ArrayList<>();
     for (int i = 0; i < names.length; i++) {
       final int at = i;

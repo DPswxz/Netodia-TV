@@ -1,5 +1,7 @@
 package com.netodia.tv;
 
+import static com.netodia.tv.TvLanguage.tr;
+
 import static com.netodia.tv.TvUi.*;
 
 import android.app.*;
@@ -28,7 +30,7 @@ final class LyricsMenu {
     main = dialogNew();
     LinearLayout panel = panel();
     String[] icons = {"lyric_icon_translation", "translate", "lyric_icon_search", "lyric_icon_size", "history"};
-    String[] names = {"显示翻译", "显示罗马字转写", "在线搜索歌词", "歌词字号", "时间偏移"};
+    String[] names = {tr("显示翻译"), tr("显示罗马字转写"), tr("在线搜索歌词"), tr("歌词字号"), tr("时间偏移")};
     for (int i = 0; i < names.length; i++) {
       final int at = i;
       LinearLayout row = row(host);
@@ -116,11 +118,11 @@ final class LyricsMenu {
     rows.get(0).requestFocus();
   }
   private void refreshValues() {
-    String[] labels = {prefs.getBoolean("lyric_translation", true) ? "开启" : "关闭", prefs.getBoolean("lyric_romanization", true) ? "开启" : "关闭", prefs.getBoolean("lyric_online", true) ? "开启" : "关闭", prefs.getInt("lyric_size", 36) + " sp", prefs.getInt("lyric_offset", 0) + " ms"};
-    String[] names = {"显示翻译", "显示罗马字转写", "在线搜索歌词", "歌词字号", "时间偏移"};
+    String[] labels = {prefs.getBoolean("lyric_translation", true) ? tr("开启") : tr("关闭"), prefs.getBoolean("lyric_romanization", true) ? tr("开启") : tr("关闭"), prefs.getBoolean("lyric_online", true) ? tr("开启") : tr("关闭"), prefs.getInt("lyric_size", 36) + " sp", prefs.getInt("lyric_offset", 0) + " ms"};
+    String[] names = {tr("显示翻译"), tr("显示罗马字转写"), tr("在线搜索歌词"), tr("歌词字号"), tr("时间偏移")};
     for (int i = 0; i < labels.length; i++) {
       setText(values.get(i), labels[i]);
-      rows.get(i).setContentDescription(names[i] + "，" + labels[i]);
+      rows.get(i).setContentDescription(names[i] + tr("，") + labels[i]);
     }
   }
   private void open(int index) {
@@ -133,7 +135,7 @@ final class LyricsMenu {
     int height;
     int selected = 0;
     if (index != 4) {
-      String[] options = index == 3 ? new String[] {"26", "30", "36", "42"} : new String[] {"开启", "关闭"};
+      String[] options = index == 3 ? new String[] {"26", "30", "36", "42"} : new String[] {tr("开启"), tr("关闭")};
       selected = index == 3 ? Math.max(0, Arrays.asList(26, 30, 36, 42).indexOf(prefs.getInt("lyric_size",36))) : prefs.getBoolean(index == 0 ? "lyric_translation" : index == 1 ? "lyric_romanization" : "lyric_online", true) ? 0 : 1;
       for (int i = 0; i < options.length; i++) {
         final int at = i;
@@ -141,7 +143,7 @@ final class LyricsMenu {
         option.setPadding(d(10), 0, d(10), 0);
         focusable(option);
         option.addView(text(host, options[i], 18, i == selected ? ACCENT : TEXT));
-        option.setContentDescription(options[i] + (i == selected ? "，已选中" : ""));
+        option.setContentDescription(options[i] + (i == selected ? tr("，已选中") : ""));
         panel.addView(option, lp(-1,44)); controls.add(option);
         option.setOnClickListener(v -> {
           if (index == 3) { prefs.edit().putInt("lyric_size", new int[] {26,30,36,42}[at]).apply(); fontChanged.run(); }
@@ -166,14 +168,14 @@ final class LyricsMenu {
       SeekBar range = new SeekBar(host);
       range.setMax(100); range.setKeyProgressIncrement(1);
       range.setProgress((prefs.getInt("lyric_offset",0)+5000)/100);
-      range.setContentDescription("歌词时间偏移，左右键调整");
+      range.setContentDescription(tr("歌词时间偏移，左右键调整"));
       seekStyle(host,range); panel.addView(range,lp(-1,48)); controls.add(range);
       range.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
         public void onStartTrackingTouch(SeekBar s) {}
         public void onStopTrackingTouch(SeekBar s) {}
         public void onProgressChanged(SeekBar s,int p,boolean user) { setText(amount,(p*100-5000)+" ms"); }
       });
-      Button apply = button(host,"确定",()-> { prefs.edit().putInt("lyric_offset",range.getProgress()*100-5000).apply(); lyricsChanged.run(); current.dismiss(); });
+      Button apply = button(host,tr("确定"),()-> { prefs.edit().putInt("lyric_offset",range.getProgress()*100-5000).apply(); lyricsChanged.run(); current.dismiss(); });
       panel.addView(apply,lp(-1,40)); controls.add(apply);
       height=144;
     }

@@ -4,7 +4,9 @@ Native Android TV frontend reusing `netodia-net` and `netodia-core` through a Ru
 The desktop Slint frontend and desktop audio engine are unchanged. Android MediaPlayer,
 AudioFocus, MediaSession and a foreground service provide playback on ARMv7 TVs.
 
-## Current TV controls (0.5.45)
+## Current TV controls (0.5.46)
+
+- Settings → Interface → Language selects English, Simplified Chinese or the system default. Settings → About → License displays the bundled copyright notice and AGPL.
 
 - The current account card is retained. One Other Accounts card contains Add Account and saved accounts with Switch and Exit actions.
 - Each account keeps its own local session; switches validate the saved session and restore the previous one on failure.

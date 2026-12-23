@@ -55,6 +55,7 @@ def main():
         apk.write(OUT/'classes.dex','classes.dex')
         apk.write(ROOT/'target/armv7-linux-androideabi/release/libnetodia_android.so','lib/armeabi-v7a/libnetodia_android.so')
         apk.write(ROOT/'LICENSE','assets/LICENSE')
+        apk.write(ROOT/'NOTICE','assets/NOTICE')
         font_root = ROOT/'crates/netodia-ui/ui/assets/fonts'
         for name in ['MaterialSymbolsRounded.ttf', 'MaterialSymbolsRoundedFilled.ttf', 'NotoSansSC-VF.ttf']:
             apk.write(font_root/name, 'assets/fonts/' + name)
