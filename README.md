@@ -1,6 +1,8 @@
 # Netodia TV
 
-[English](README.en.md)
+[简体中文](#简体中文) · [English](#english) · [English only](README.en.md)
+
+## 简体中文
 
 下载 [Android TV 预览版](https://github.com/DPswxz/Netodia-TV/releases)。适用于 Android 8.0 及以上、支持 ARMv7 的设备。预览签名密钥已公开，请从本仓库下载并核对 SHA-256。
 
@@ -8,7 +10,7 @@
 
 基于 [Netodia](https://github.com/HELPMEEADICE/Netodia) 的 Android TV 移植版，保留原项目源码与署名，电视端使用原生 Android 界面，复用 Rust 网络和核心模块。
 
-## 相比原版修改了什么
+### 相比原版修改了什么
 
 DPswxz 于 2026-10-28 从 Netodia 分支开发电视版，2026-12-23 增加英文界面并更新版权声明。Netodia 是 Melodia 的修改版。
 
@@ -20,7 +22,7 @@ DPswxz 于 2026-10-28 从 Netodia 分支开发电视版，2026-12-23 增加英�
 
 构建与安装见 [Android TV 说明](android-tv/README.md)，镜像工具见 [电视镜像遥控器说明](android-tv/tools/tv-remote/README.md)。本仓库已停用原桌面版的 GitHub Actions 自动构建。
 
-## 来源与署名
+### 来源与署名
 
 - **Netodia 原项目 / 网易云音乐适配**：[HELPMEEADICE / Netodia](https://github.com/HELPMEEADICE/Netodia)
 - **原作者及 Rust 核心来源**：[Kenan Salar / Tunebirch（原 Melodia）](https://github.com/KenanSalar/Tunebirch)
@@ -35,3 +37,39 @@ Copyright (C) 2026 DPswxz (Netodia TV)
 本软件按 GNU AGPL 第 3 版或任何后续版本发布，不提供任何担保。详见 [版权声明](NOTICE)。
 
 许可证：[AGPL-3.0-or-later](LICENSE)。第三方组件许可见 [licenses/](licenses/)。
+
+---
+
+## English
+
+Netodia TV is an Android TV music player with a native Android interface and the Rust networking and core libraries from [Netodia](https://github.com/HELPMEEADICE/Netodia).
+
+Download the APK and SHA-256 file from [Releases](https://github.com/DPswxz/Netodia-TV/releases). Check the hash before sideloading on Android 8.0 or later with ARMv7 support. The preview signing key is public, so obtain the APK directly from this repository.
+
+Choose **Settings → Interface → Language** (设置 → 界面 → 选择首选语言) to switch between English, Simplified Chinese and the system default. Chinese locales use Simplified Chinese. Other locales use English. Song titles, lyrics and service content retain their original language.
+
+### Changes since the fork
+
+DPswxz forked Netodia on 2026-10-28 to build Netodia TV. Netodia is a modified version of Melodia. On 2026-12-23 the TV port added English controls and updated the copyright notices.
+
+- The TV layout fits six or seven songs per page and uses large playlist covers on compact screens.
+- Use the D-pad to move, OK to select and Back to return. Hold OK on a song for playback and queue options.
+- Lyrics follow playback. After manual scrolling, tracking resumes after five seconds.
+- Android MediaPlayer, a foreground service and a media session handle playback and background controls.
+- The desktop remote tool mirrors the TV and forwards mouse and keyboard input.
+
+See the [build guide](android-tv/README.md) and [remote tool instructions in Chinese](android-tv/tools/tv-remote/README.md). Desktop GitHub Actions builds are disabled in this fork.
+
+### Credits and copyright
+
+- [Kenan Salar, Tunebirch (formerly Melodia)](https://github.com/KenanSalar/Tunebirch) wrote the original player and core.
+- [HELPMEEADICE and contributors, Netodia](https://github.com/HELPMEEADICE/Netodia) adapted the player for NetEase Cloud Music.
+- [DPswxz, Netodia TV](https://github.com/DPswxz/Netodia-TV) developed the Android TV port.
+
+```text
+Copyright (C) 2026 Kenan Salar (Melodia, now Tunebirch)
+Copyright (C) 2026 HELPMEEADICE and contributors (Netodia)
+Copyright (C) 2026 DPswxz (Netodia TV)
+```
+
+Netodia TV is free software under the [GNU Affero General Public License](LICENSE), version 3 or any later version, and is distributed WITHOUT ANY WARRANTY. See [NOTICE](NOTICE) and [third-party licenses](licenses/).
