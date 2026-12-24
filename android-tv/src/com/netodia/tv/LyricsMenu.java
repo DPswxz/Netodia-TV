@@ -39,6 +39,7 @@ final class LyricsMenu {
       row.addView(glyph(host, icons[i], 23, TEXT), lp(28, 30));
       TextView name = text(host, names[i], 17, TEXT);
       name.setPadding(d(8), 0, d(6), 0);
+      fitLabel(name, 17);
       row.addView(name, new LinearLayout.LayoutParams(0, -2, 1));
       TextView value = text(host, "", 14, MUTED);
       row.addView(value);
@@ -109,12 +110,12 @@ final class LyricsMenu {
     View anchor = host.getCurrentFocus();
     int[] point = new int[2];
     if (anchor != null) anchor.getLocationOnScreen(point);
-    mainX = Math.max(d(8), point[0] + (anchor == null ? 0 : anchor.getWidth()) - d(286));
+    mainX = Math.max(d(8), point[0] + (anchor == null ? 0 : anchor.getWidth()) - d(334));
     mainY = point[1] + (anchor == null ? d(40) : anchor.getHeight()) + d(4);
-    place(main, d(286), d(232), mainX, mainY);
+    place(main, d(334), d(232), mainX, mainY);
     main.show();
     main.getWindow().getDecorView().setPadding(0, 0, 0, 0);
-    place(main, d(286), d(232), mainX, mainY);
+    place(main, d(334), d(232), mainX, mainY);
     rows.get(0).requestFocus();
   }
   private void refreshValues() {

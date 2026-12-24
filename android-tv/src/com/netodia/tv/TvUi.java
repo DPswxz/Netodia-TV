@@ -284,6 +284,31 @@ final class TvUi {
     return b;
   }
 
+  /** For bounded controls only. Descriptions and song metadata keep their own wrapping rules. */
+  static void fitLabel(TextView label, int maxSize) {
+    Context c = label.getContext();
+    label.setMaxLines(1);
+    label.setHorizontallyScrolling(false);
+    label.setEllipsize(android.text.TextUtils.TruncateAt.END);
+    label.setAutoSizeTextTypeUniformWithConfiguration(
+        Math.max(1, dp(c, 10)), Math.max(2, dp(c, maxSize)), 1, android.util.TypedValue.COMPLEX_UNIT_PX);
+  }
+
+  /** Keep localized actions on one centered line, including after an update status change. */
+  static void addDialogAction(LinearLayout row, Button button, int minWidth) {
+    Context c = row.getContext();
+    row.setGravity(Gravity.END | Gravity.CENTER_VERTICAL);
+    // Mixed Latin and CJK font metrics must not change a sibling's vertical position.
+    fitLabel(button, 17);
+    button.setGravity(Gravity.CENTER);
+    button.setPadding(dp(c, 14), 0, dp(c, 14), 0);
+    button.setMinWidth(dp(c, minWidth));
+    LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
+        LinearLayout.LayoutParams.WRAP_CONTENT, dp(c, 48));
+    if (row.getChildCount() > 0) params.setMarginStart(dp(c, 12));
+    row.addView(button, params);
+  }
+
   static LinearLayout column(Context c) {
     LinearLayout v = new LinearLayout(c);
     v.setOrientation(1);
@@ -293,6 +318,7 @@ final class TvUi {
   static LinearLayout row(Context c) {
     LinearLayout v = new LinearLayout(c);
     v.setOrientation(0);
+    v.setBaselineAligned(false);
     v.setGravity(Gravity.CENTER_VERTICAL);
     return v;
   }

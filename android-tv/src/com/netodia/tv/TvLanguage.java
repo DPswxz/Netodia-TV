@@ -6,16 +6,43 @@ final class TvLanguage {
   private static volatile int selection;
 
   static void select(int language) {
-    selection = language;
+    selection = preference(language);
+  }
+
+  static int preference(int language) {
+    return language >= 0 && language <= 3 ? language : 0;
+  }
+
+  private static int resolvedLanguage() {
+    int language = selection;
+    // Stored choices: 0 system, 1 Simplified Chinese, 2 English, 3 Japanese.
+    if (language != 0) return language;
+    String system = Locale.getDefault().getLanguage();
+    if ("zh".equals(system)) return 1;
+    return "ja".equals(system) ? 3 : 2;
+  }
+
+  static String quantity(long count, String unit) {
+    if (count == 1 && resolvedLanguage() == 2) {
+      switch (unit) {
+        case " 张专辑": return "1 album";
+        case " 项收藏": return "1 favorite";
+        case " 首曲目": return "1 track";
+        case " 位艺人": return "1 artist";
+        case " 首歌曲": return "1 song";
+        case " 个播放列表": return "1 playlist";
+      }
+    }
+    return count + tr(unit);
   }
 
   static String tr(String text) {
-    int language = selection;
-    // Stored choices: 0 system, 1 Simplified Chinese, 2 English, 3 Japanese.
-    String system = language == 0 ? Locale.getDefault().getLanguage() : "";
-    if (language == 1 || "zh".equals(system)) return text;
-    boolean japanese = language == 3 || "ja".equals(system);
+    int language = resolvedLanguage();
+    if (language == 1) return text;
+    boolean japanese = language == 3;
     switch (text) {
+      case "服务暂不可用，请稍后重试": return japanese ? "現在サービスを利用できません。後でお試しください" : "Service unavailable. Try again later.";
+      case "播放器内部错误，请重试": return japanese ? "プレーヤーでエラーが発生しました。もう一度お試しください" : "Player error. Try again.";
       case "请求失败": return japanese ? "リクエストに失敗しました" : "Request failed";
       case "请求失败，请重试": return japanese ? "リクエストに失敗しました。もう一度お試しください" : "Request failed. Try again.";
       case "无法保存账号登录状态": return japanese ? "ログイン状態を保存できませんでした" : "Could not save this session";
@@ -108,13 +135,13 @@ final class TvLanguage {
       case "播放器正在启动，请稍候": return japanese ? "プレーヤーを起動中です。お待ちください" : "Player starting. Please wait.";
       case "请先播放一首云端歌曲，再开启相似歌曲": return japanese ? "先にクラウドの曲を再生してください" : "Play a cloud track first to find similar songs.";
       case "歌曲": return japanese ? "曲" : "Songs";
-      case "专辑": return japanese ? "アルバム" : "Albums";
+      case "所有专辑": return japanese ? "アルバム" : "Albums";
       case "播放最多": return japanese ? "よく聴く曲" : "Most played";
       case "最近播放": return japanese ? "最近再生した曲" : "Recently played";
-      case " 张专辑": return japanese ? " 枚" : " albums";
+      case " 张专辑": return japanese ? " アルバム" : " albums";
       case " 项收藏": return japanese ? " 件" : " favorites";
       case " 首曲目": return japanese ? " 曲" : " tracks";
-      case " 位艺人": return japanese ? " 組" : " artists";
+      case " 位艺人": return japanese ? " アーティスト" : " artists";
       case "尚无收藏": return japanese ? "お気に入りはありません" : "No favorites";
       case "尚无播放记录": return japanese ? "再生履歴はありません" : "No listening history";
       case "播放记录": return japanese ? "再生履歴" : "listening history";
@@ -139,8 +166,10 @@ final class TvLanguage {
       case "可以清除筛选或稍后刷新。": return japanese ? "絞り込みを解除するか、後で更新してください。" : "Clear the filter or refresh later.";
       case "清除筛选": return japanese ? "絞り込みを解除" : "Clear filter";
       case "推荐歌单": return japanese ? "おすすめのプレイリスト" : "Featured playlists";
-      case " 个": return japanese ? " 件の" : " ";
-      case "歌手": return japanese ? "アーティスト" : "Artists";
+      case " 个播放列表": return japanese ? " 件のプレイリスト" : " playlists";
+      case "专辑": return japanese ? "アルバム" : "Album";
+      case "歌手": return japanese ? "アーティスト" : "Artist";
+      case "所有歌手": return japanese ? "アーティスト" : "Artists";
       case "播放列表": return japanese ? "プレイリスト" : "Playlists";
       case "歌单": return japanese ? "プレイリスト" : "Playlist";
       case "私人雷达": return japanese ? "マイレーダー" : "Personal radar";
@@ -350,8 +379,8 @@ final class TvLanguage {
       case "已保存 ": return japanese ? "保存済み：" : "Saved accounts: ";
       case " 个账号": return japanese ? " アカウント" : "";
       case "添加账号": return japanese ? "アカウントを追加" : "Add account";
-      case "切换到此账号": return japanese ? "このアカウントに切り替える" : "Switch account";
-      case "退出此账号": return japanese ? "このアカウントからログアウト" : "Sign out";
+      case "切换到此账号": return japanese ? "切り替える" : "Switch account";
+      case "退出此账号": return japanese ? "ログアウト" : "Sign out";
       case "已退出此账号": return japanese ? "ログアウトしました" : "Account signed out";
       case "网易云音乐账号": return japanese ? "NetEase Cloud Musicアカウント" : "NetEase Cloud Music";
       case "退出登录": return japanese ? "ログアウト" : "Sign out";
@@ -398,7 +427,7 @@ final class TvLanguage {
       case "选中进度条后按 OK，左右键快退或快进，按 OK 或返回结束。": return japanese ? "再生バーで OK を押し、左右で早戻し・早送り。OK または戻るで終了します。" : "Press OK on the seek bar, then Left or Right to seek. Press OK or Back to finish.";
       case "上下键选择歌词，按 OK 跳到该句。停止操作五秒后恢复跟随。": return japanese ? "上下で歌詞を選び、OK でその行へ移動します。5秒後に自動追従に戻ります。" : "Use Up or Down to choose a line and OK to jump to it. Auto-scroll resumes after five idle seconds.";
       case "音量与静音": return japanese ? "音量と消音" : "Volume and mute";
-      case "按 ＋ 或 − 调节音量，按左上角的静音键切换静音。": return japanese ? "＋ と − で音量を調節します。左上のボタンで消音を切り替えます。" : "Use + and − for volume. The top-left button toggles mute.";
+      case "按 ＋ 或 − 调节音量，按静音键切换静音。": return japanese ? "＋ と − で音量を調節します。消音ボタンで消音を切り替えます。" : "Use + and − for volume. Press Mute to toggle sound.";
       case "主页": return japanese ? "ホーム" : "Home";
       case "回到电视桌面。音乐可在后台继续播放。": return japanese ? "テレビのホームに戻ります。音楽はバックグラウンドで再生できます。" : "Return to the TV home screen. Music can keep playing in the background.";
       case "信号源": return japanese ? "入力切替" : "Input";

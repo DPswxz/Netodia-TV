@@ -70,7 +70,13 @@ final class Backend {
 
   private Object raw(String operation, JSONObject input) throws Exception {
     JSONObject reply = new JSONObject(Native.call(operation, input.toString()));
-    if (!reply.optBoolean("ok")) throw new Exception(reply.optString("error", tr("请求失败")));
+    if (!reply.optBoolean("ok")) {
+      String error = reply.optString("error", "");
+      if ("backend unavailable".equals(error)) error = tr("服务暂不可用，请稍后重试");
+      else if ("unknown operation".equals(error) || error.isEmpty()) error = tr("请求失败");
+      else if ("播放器内部错误，请重试".equals(error)) error = tr("播放器内部错误，请重试");
+      throw new Exception(error);
+    }
     return reply.get("data");
   }
 

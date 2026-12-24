@@ -63,6 +63,7 @@ final class PlayerMenu {
       row.addView(glyph(host, icons[i], 23, TEXT), lp(28, 30));
       TextView title = text(host, names[i], 17, TEXT);
       title.setPadding(d(8), 0, d(6), 0);
+      fitLabel(title, 17);
       row.addView(title, new LinearLayout.LayoutParams(0, -2, 1));
       row.addView(text(host, values[i], 14, MUTED));
       row.addView(glyph(host, "chevron_left", 22, MUTED), lp(24, 28));
@@ -108,6 +109,8 @@ final class PlayerMenu {
     return p;
   }
 
+  private static final int MENU_WIDTH = 328;
+
   private void place(Dialog dialog, int width, int height, int x) {
     Window w = dialog.getWindow();
     if (w == null) return;
@@ -126,7 +129,7 @@ final class PlayerMenu {
     w.setLayout(width, height);
     WindowManager.LayoutParams params = w.getAttributes();
     params.gravity = Gravity.TOP | Gravity.LEFT;
-    params.x = x;
+    params.x = Math.max(bounds.left, x);
     params.y = Math.max(bounds.top, bounds.bottom - height - d(4));
     w.setAttributes(params);
   }
@@ -134,7 +137,7 @@ final class PlayerMenu {
   void show() {
     origin = host.getCurrentFocus();
     main.show();
-    place(main, d(242), d(rows.size() * 44 + 12), bounds.right - d(246));
+    place(main, d(MENU_WIDTH), d(rows.size() * 44 + 12), bounds.right - d(MENU_WIDTH + 4));
     rows.get(1).requestFocus();
   }
 
@@ -198,7 +201,7 @@ final class PlayerMenu {
           if (main.isShowing()) rows.get(title.equals(tr("速度")) ? 0 : rows.size() - 1).requestFocus();
         });
     child.show();
-    place(child, d(180), d(labels.length * 42 + 12), bounds.right - d(434));
+    place(child, d(180), d(labels.length * 42 + 12), bounds.right - d(MENU_WIDTH + 192));
     panel.getChildAt(0).requestFocus();
   }
 
@@ -280,7 +283,7 @@ final class PlayerMenu {
           if (main.isShowing()) rows.get(1).requestFocus();
         });
     child.show();
-    place(child, d(190), d(7 * 40 + 12 + 42 + 34 + 1), bounds.right - d(444));
+    place(child, d(190), d(7 * 40 + 12 + 42 + 34 + 1), bounds.right - d(MENU_WIDTH + 202));
     panel.getChildAt(0).requestFocus();
   }
 }

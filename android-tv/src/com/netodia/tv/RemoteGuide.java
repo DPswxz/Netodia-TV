@@ -22,8 +22,6 @@ final class RemoteGuide extends Dialog {
   private static final int UP = 1, DOWN = 2, LEFT = 4, RIGHT = 8, OK = 16, MENU = 32,
       BACK = 64, HOME = 128, INPUT = 256, VOLUME = 512, MUTE = 1024, POWER = 2048,
       SETTINGS = 4096, NUMBERS = 8192;
-  private static final int PEACH = 0xffffb092, BLUE = 0xff79dce9,
-      LIME = 0xffb9e36a, YELLOW = 0xffffdf66;
   private final Diagram diagram;
   private final LinearLayout list;
   private final TextView counter;
@@ -69,7 +67,7 @@ final class RemoteGuide extends Dialog {
     item(BACK, "返回", "关闭弹窗或返回上一页。在首页按返回可打开退出菜单。");
     item(OK | LEFT | RIGHT, "播放进度", "选中进度条后按 OK，左右键快退或快进，按 OK 或返回结束。");
     item(OK | UP | DOWN, "歌词", "上下键选择歌词，按 OK 跳到该句。停止操作五秒后恢复跟随。");
-    item(VOLUME | MUTE, "音量与静音", "按 ＋ 或 − 调节音量，按左上角的静音键切换静音。");
+    item(VOLUME | MUTE, "音量与静音", "按 ＋ 或 − 调节音量，按静音键切换静音。");
     item(HOME, "主页", "回到电视桌面。音乐可在后台继续播放。");
     item(INPUT, "信号源", "切换电视输入源，例如 HDMI。");
     item(SETTINGS | POWER | NUMBERS, "电视按键", "齿轮、电源和数字键由电视系统控制。");
@@ -110,7 +108,7 @@ final class RemoteGuide extends Dialog {
     list.addView(entry, -1, -2);
   }
 
-  /** Coordinates are in a 120 x 540 design grid, scaled uniformly at draw time. */
+  /** Coordinates are in a 140 x 448 design grid, scaled uniformly at draw time. */
   private static final class Diagram extends View {
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Path triangle = new Path();
@@ -170,13 +168,11 @@ final class RemoteGuide extends Dialog {
           c.drawLine(-1, 3, 2, 0, paint);
           break;
         case MUTE:
-        case VOLUME:
           c.drawRect(-6, -2, -3, 2, paint);
           c.drawLine(-3, -2, 2, -6, paint);
           c.drawLine(2, -6, 2, 6, paint);
           c.drawLine(2, 6, -3, 2, paint);
-          if (id == MUTE) c.drawLine(-7, -7, 7, 7, paint);
-          else c.drawArc(-2, -5, 6, 5, -50, 100, false, paint);
+          c.drawLine(-7, -7, 7, 7, paint);
           break;
         case POWER:
           c.drawArc(-6, -5, 6, 7, -55, 290, false, paint);
@@ -190,70 +186,72 @@ final class RemoteGuide extends Dialog {
             c.rotate(45);
           }
           break;
-        default:
-          c.drawCircle(0, 0, 6, paint);
-          c.drawLine(-6, -1, 6, -1, paint);
-          c.drawLine(0, -1, 0, 6, paint);
       }
       paint.setStyle(Paint.Style.FILL);
       c.restore();
     }
 
-    private void key(Canvas canvas, int id, int x, int y, String label, int color) {
-      int height = id == VOLUME ? 68 : 28;
+    private void key(Canvas c, int id, int x, int y, String label) {
       boolean active = (keys & id) != 0;
+      int radius = id == OK ? 21 : 16;
+      paint.setColor(active ? 0xff77e8ff : 0xff0b0e12);
+      c.drawCircle(x, y, radius + (active ? 2 : 1), paint);
+      paint.setColor(active ? 0xff15536b : id == OK ? 0xff424b57 : 0xff2a3039);
+      c.drawCircle(x, y, radius, paint);
+      int ink = active ? 0xffffffff : 0xffe2e6ed;
+      if (label.isEmpty()) icon(c, id, x, y, id == POWER ? 0xffff7777 : ink);
+      else symbol(c, label, x, y, id == VOLUME ? 21 : 14, ink, fontBold);
+    }
+
+    private void direction(Canvas c, int id, int rotation) {
+      c.save();
+      c.translate(70, 116);
+      c.rotate(rotation);
+      boolean active = (keys & id) != 0;
+      paint.setStyle(Paint.Style.STROKE);
+      paint.setStrokeWidth(24);
+      paint.setColor(active ? 0xff15536b : 0xff2a3039);
+      paint.setStrokeCap(Paint.Cap.BUTT);
+      c.drawArc(-39, -39, 39, 39, -133, 86, false, paint);
       if (active) {
-        box(canvas, x, y, 36, height + 8, 8, 0xff77e8ff);
-        box(canvas, x, y, 31, height + 3, 6, 0xff102939);
-      } else {
-        box(canvas, x, y + 1, 30, height + 2, 6, 0xff090b0d);
+        paint.setStrokeWidth(2);
+        paint.setColor(0xff77e8ff);
+        c.drawArc(-51, -51, 51, 51, -133, 86, false, paint);
       }
-      box(canvas, x, y, 28, height, 5, color != 0 ? color : active ? 0xff17536b : 0xff27292d);
-      int ink = color != 0 ? 0xff1c2830 : active ? 0xffffffff : 0xffced2d7;
-      if (id == VOLUME) {
-        symbol(canvas, "+", x, y - 20, 19, ink, font);
-        icon(canvas, VOLUME, x, y, ink);
-        symbol(canvas, "−", x, y + 20, 19, ink, font);
-      } else if ((id & (UP | DOWN | LEFT | RIGHT)) != 0) {
-        canvas.save();
-        canvas.translate(x, y);
-        canvas.rotate(id == LEFT ? -90 : id == RIGHT ? 90 : id == DOWN ? 180 : 0);
-        paint.setColor(ink);
-        canvas.drawPath(triangle, paint);
-        canvas.restore();
-      } else if (id == NUMBERS || id == OK) {
-        symbol(canvas, label, x, y, id == OK ? 11 : 14, ink, fontBold);
-      } else {
-        icon(canvas, id, x, y, id == POWER ? 0xffff6868 : ink);
-      }
+      paint.setStrokeCap(Paint.Cap.ROUND);
+      paint.setStyle(Paint.Style.FILL);
+      paint.setColor(active ? 0xffffffff : 0xffe2e6ed);
+      c.translate(0, -39);
+      c.drawPath(triangle, paint);
+      c.restore();
     }
 
     @Override protected void onDraw(Canvas c) {
       super.onDraw(c);
-      float scale = Math.min(getWidth() / 140f, getHeight() / 562f);
+      float scale = Math.min(getWidth() / 154f, getHeight() / 466f);
       c.save();
-      c.translate((getWidth() - 120 * scale) / 2, (getHeight() - 540 * scale) / 2);
+      c.translate((getWidth() - 140 * scale) / 2, (getHeight() - 448 * scale) / 2);
       c.scale(scale, scale);
-      box(c, 60, 270, 120, 540, 21, 0xff51565e);
-      box(c, 60, 270, 117, 537, 20, 0xff16181c);
-      key(c, MUTE, 24, 33, "", 0);
-      key(c, POWER, 96, 33, "", 0);
+      box(c, 70, 224, 140, 448, 36, 0xff59616c);
+      box(c, 70, 224, 137, 445, 35, 0xff161a20);
+      key(c, POWER, 29, 34, "");
+      key(c, INPUT, 70, 34, "");
+      key(c, SETTINGS, 111, 34, "");
+      direction(c, UP, 0);
+      direction(c, RIGHT, 90);
+      direction(c, DOWN, 180);
+      direction(c, LEFT, 270);
+      key(c, OK, 70, 116, "OK");
+      key(c, BACK, 29, 197, "");
+      key(c, HOME, 70, 197, "");
+      key(c, MENU, 111, 197, "");
+      key(c, VOLUME, 29, 240, "−");
+      key(c, MUTE, 70, 240, "");
+      key(c, VOLUME, 111, 240, "+");
+      box(c, 70, 272, 98, 1, 0, 0xff373e48);
       for (int i = 0; i < 9; i++)
-        key(c, NUMBERS, 24 + i % 3 * 36, 80 + i / 3 * 36, Integer.toString(i + 1), 0);
-      key(c, 0, 24, 188, "", 0);
-      key(c, NUMBERS, 60, 188, "0", 0);
-      key(c, SETTINGS, 96, 188, "", 0);
-      key(c, HOME, 24, 226, "", PEACH);
-      key(c, UP, 60, 226, "", 0);
-      key(c, MENU, 96, 226, "", BLUE);
-      key(c, LEFT, 24, 262, "", 0);
-      key(c, OK, 60, 262, "OK", 0);
-      key(c, RIGHT, 96, 262, "", 0);
-      key(c, BACK, 24, 298, "", LIME);
-      key(c, DOWN, 60, 298, "", 0);
-      key(c, INPUT, 96, 298, "", YELLOW);
-      key(c, VOLUME, 60, 366, "", 0);
-      symbol(c, "TCL", 60, 510, 13, 0xff90969f, fontBold);
+        key(c, NUMBERS, 29 + i % 3 * 41, 302 + i / 3 * 38, Integer.toString(i + 1));
+      key(c, NUMBERS, 70, 416, "0");
       c.restore();
     }
   }

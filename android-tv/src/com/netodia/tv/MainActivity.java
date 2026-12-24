@@ -159,7 +159,8 @@ public class MainActivity extends Activity {
     final long generation = ++messageGeneration;
     String text = value == null ? tr("操作失败，请重试") : value;
     TvUi.setText(status, text);
-    if (text.startsWith(tr("方向键")) || text.startsWith(tr("正在加载"))) {
+    if (text.equals(tr("方向键移动 · 确定选择 · 返回上一级 · 菜单键打开歌曲操作"))
+        || text.startsWith(tr("正在加载…"))) {
       status.setVisibility(View.GONE);
       return;
     }
@@ -238,6 +239,7 @@ public class MainActivity extends Activity {
     titlebar.addView(app);
     app.setImageResource(getResources().getIdentifier("logo", "drawable", getPackageName()));
     TextView appName = label("Netodia", 14, TEXT);
+    fitLabel(appName, 14);
     appName.setPadding(d(8), 0, 0, 0);
     titlebar.addView(appName);
     LinearLayout top = row(this);
@@ -250,7 +252,7 @@ public class MainActivity extends Activity {
             (getResources().getDisplayMetrics().heightPixels
                 / (getResources().getDisplayMetrics().density * TvUi.SCALE));
     navTileSize = Math.max(48, Math.min(84, (logicalHeight - 178) / 6));
-    top.addView(sidebar, lp(navTileSize + 8, -1));
+    top.addView(sidebar, lp(Math.max(96, navTileSize + 8), -1));
     sidebar.addView(titlebar, lp(-1, 32));
     for (int i = 0; i < sideKeys.length; i++) {
       final int at = i;
@@ -281,7 +283,8 @@ public class MainActivity extends Activity {
     contentParams.bottomMargin = d(4);
     top.addView(content, contentParams);
     header = row(this);
-    content.addView(header, lp(-1, 44));
+    header.setMinimumHeight(d(44));
+    content.addView(header, lp(-1, -2));
     Button back = button(this, "", this::back);
     TvUi.icon(back, "arrow_back");
     back.setBackground(TvUi.focus(this, true));
@@ -301,9 +304,13 @@ public class MainActivity extends Activity {
     header.addView(titles, new LinearLayout.LayoutParams(0, -1, 1));
     heading = label(tr("我的音乐库"), 23, TEXT);
     heading(heading);
+    heading.setSingleLine();
+    heading.setEllipsize(TextUtils.TruncateAt.END);
     titles.addView(heading);
     subtitle = label("", 14, MUTED);
     subtitle.setPadding(0, d(4), 0, 0);
+    subtitle.setSingleLine();
+    subtitle.setEllipsize(TextUtils.TruncateAt.END);
     titles.addView(subtitle);
     Button queue = button(this, "", this::showQueue);
     TvUi.icon(queue, "queue_music");
@@ -323,7 +330,9 @@ public class MainActivity extends Activity {
     status = label("", 13, MUTED);
     status.setPadding(d(4), d(4), 0, d(4));
     status.setVisibility(View.GONE);
-    content.addView(status, lp(-1, 26));
+    status.setMaxLines(2);
+    status.setEllipsize(TextUtils.TruncateAt.END);
+    content.addView(status, lp(-1, -2));
     buildPlayerBar();
   }
 
@@ -336,7 +345,7 @@ public class MainActivity extends Activity {
         lp(32, Math.min(32, (int) (navTileSize * .42f))));
     TextView title = label(name, Math.min(16, (navTileSize - 8) / 3), MUTED);
     title.setGravity(Gravity.CENTER);
-    title.setSingleLine();
+    fitLabel(title, Math.min(16, (navTileSize - 8) / 3));
     tile.addView(title, lp(-1, Math.min(24, (int) (navTileSize * .3f))));
     tile.setContentDescription(name);
     tile.setOnClickListener(v -> action.run());
@@ -399,10 +408,12 @@ public class MainActivity extends Activity {
     facts.addView(nowTitle);
     nowArtist = label("", 12, TEXT);
     nowArtist.setSingleLine();
+    nowArtist.setEllipsize(TextUtils.TruncateAt.END);
     nowArtist.setPadding(0, d(2), 0, 0);
     facts.addView(nowArtist);
     nowAlbum = label("", 12, MUTED);
     nowAlbum.setSingleLine();
+    nowAlbum.setEllipsize(TextUtils.TruncateAt.END);
     nowAlbum.setPadding(0, d(2), 0, 0);
     facts.addView(nowAlbum);
     transport(
@@ -756,7 +767,20 @@ public class MainActivity extends Activity {
     stage.addView(scroller, new FrameLayout.LayoutParams(-1, -1));
   }
 
+  /** Let the focused control scroll into view instead of squeezing translated labels. */
+  private LinearLayout scrollingControls(LinearLayout parent, int height) {
+    HorizontalScrollView viewport = new HorizontalScrollView(this);
+    viewport.setFocusable(false);
+    viewport.setFillViewport(true);
+    viewport.setHorizontalScrollBarEnabled(false);
+    LinearLayout strip = row(this);
+    viewport.addView(strip, new FrameLayout.LayoutParams(-2, -1));
+    parent.addView(viewport, lp(-1, height));
+    return strip;
+  }
+
   private void tabRow(String[] labels) {
+    LinearLayout strip = scrollingControls(tabs, -1);
     String[] icons =
         current.type.equals("settings")
             ? new String[] {"library_music", "play_circle", "palette", "link", "info"}
@@ -786,6 +810,7 @@ public class MainActivity extends Activity {
       }
       TextView title = label(labels[i], 16, ink);
       heading(title);
+      title.setSingleLine();
       title.setPadding(d(8), 0, d(4), 0);
       name.addView(title);
       View underline = new View(this);
@@ -798,7 +823,7 @@ public class MainActivity extends Activity {
                           / (getResources().getDisplayMetrics().density * TvUi.SCALE))
               + (i < icons.length ? 25 : 0)
               + 36;
-      tabs.addView(item, lp(tabWidth, -1));
+      strip.addView(item, lp(tabWidth, -1));
       margin(item, 5, 0);
       focus.add(item, FocusRouter.CONTENT, 0, i, "tab:" + i);
       item.setContentDescription(labels[i]);
@@ -832,7 +857,7 @@ public class MainActivity extends Activity {
         || current.type.equals("library")
         || current.type.equals("favorites")
         || current.type.equals("recent")) {
-      tabs.addView(new View(this), new LinearLayout.LayoutParams(0, 1, 1));
+      strip.addView(new View(this), new LinearLayout.LayoutParams(0, 1, 1));
       String filterLabel =
           !current.query.isEmpty()
               ? current.query
@@ -847,7 +872,8 @@ public class MainActivity extends Activity {
       search.setPadding(d(10), 0, d(12), 0);
       search.addView(TvUi.glyph(this, "search", 19, MUTED), lp(23, 24));
       TextView filterText = label(filterLabel, 15, MUTED);
-      filterText.setSingleLine();
+      if (current.query.isEmpty()) fitLabel(filterText, 15);
+      else filterText.setSingleLine();
       filterText.setEllipsize(TextUtils.TruncateAt.END);
       filterText.setPadding(d(5), 0, 0, 0);
       search.addView(filterText, new LinearLayout.LayoutParams(0, -2, 1));
@@ -876,12 +902,13 @@ public class MainActivity extends Activity {
                     current.scrollY = 0;
                     render();
                   }));
-      tabs.addView(search, lp(222, 34));
+      strip.addView(search, lp(222, 34));
     }
   }
 
   private void empty(String title, String description, String button, Runnable action) {
-    if ((title.startsWith(tr("正在")) || title.equals(tr("正在扫描音乐")) || title.equals(tr("正在读取文件夹"))) && button == null) {
+    if (button == null && (title.equals(tr("正在加载…")) || title.equals(tr("正在扫描音乐"))
+        || title.equals(tr("正在读取文件夹")))) {
       loadingView();
       return;
     }
@@ -1166,7 +1193,7 @@ public class MainActivity extends Activity {
   }
 
   private void favorites() {
-    tabRow(new String[] {tr("歌曲"), tr("专辑")});
+    tabRow(new String[] {tr("歌曲"), tr("所有专辑")});
     curated(tr("收藏"), "favorite", current.items);
     if (accountRestoring) {
       loadingView();
@@ -1283,11 +1310,11 @@ public class MainActivity extends Activity {
     LinearLayout chips = row(this);
     chips.setGravity(Gravity.BOTTOM);
     String[] values = {
-      items.length()
-          + (current.type.equals("favorites") ? current.tab == 1 ? tr(" 张专辑") : tr(" 项收藏") : tr(" 首曲目")),
+      TvLanguage.quantity(items.length(), current.type.equals("favorites")
+          ? current.tab == 1 ? " 张专辑" : " 项收藏" : " 首曲目"),
       String.format(Locale.ROOT, "%d:%02d", total / 3600000, total % 3600000 / 60000),
-      artists.size() + tr(" 位艺人"),
-      albums.size() + tr(" 张专辑")
+      TvLanguage.quantity(artists.size(), " 位艺人"),
+      TvLanguage.quantity(albums.size(), " 张专辑")
     };
     if (items.length() == 0 && !current.loaded) return;
     if (items.length() == 0) {
@@ -1299,17 +1326,18 @@ public class MainActivity extends Activity {
     }
     for (String value : values) {
       TextView chip = label(value, 13, MUTED);
-      chip.setPadding(d(12), d(5), d(12), d(5));
+      chip.setPadding(d(3), 0, d(3), 0);
       chip.setBackground(fill(this, 0x22ffffff, 22));
-      chips.addView(chip, lp(-2, -2));
+      fitLabel(chip, 13);
+      chip.setGravity(Gravity.CENTER);
+      chips.addView(chip, new LinearLayout.LayoutParams(0, d(30), 1));
       margin(chip, 8, 0);
     }
     facts.addView(new View(this), new LinearLayout.LayoutParams(1, 0, 1));
     LinearLayout footer = row(this);
     footer.setGravity(Gravity.BOTTOM);
     facts.addView(footer, lp(-1, 36));
-    footer.addView(chips, lp(-2, 36));
-    footer.addView(new View(this), new LinearLayout.LayoutParams(0, 1, 1));
+    footer.addView(chips, new LinearLayout.LayoutParams(0, d(36), 1));
     if (!(current.type.equals("favorites") && current.tab == 1)) playlistToolbar(footer);
   }
 
@@ -1408,7 +1436,7 @@ public class MainActivity extends Activity {
     badges.setGravity(Gravity.BOTTOM);
     for (String value :
         new String[] {
-          current.items.length() + tr(" 首曲目"),
+          TvLanguage.quantity(current.items.length(), " 首曲目"),
           duration >= 3600000
               ? String.format(
                   Locale.ROOT,
@@ -1417,19 +1445,20 @@ public class MainActivity extends Activity {
                   duration / 60000 % 60,
                   duration / 1000 % 60)
               : MusicData.time((int) duration),
-          artists.size() + tr(" 位艺人"),
-          albums.size() + tr(" 张专辑")
+          TvLanguage.quantity(artists.size(), " 位艺人"),
+          TvLanguage.quantity(albums.size(), " 张专辑")
         }) {
       TextView badge = label(value, 13, TEXT);
-      badge.setPadding(d(10), d(4), d(10), d(4));
+      badge.setPadding(d(3), 0, d(3), 0);
       badge.setBackground(fill(this, 0x22ffffff, 24));
-      badges.addView(badge, lp(-2, -2));
+      fitLabel(badge, 13);
+      badge.setGravity(Gravity.CENTER);
+      badges.addView(badge, new LinearLayout.LayoutParams(0, d(30), 1));
       margin(badge, 8, 0);
     }
     LinearLayout footer = row(this);
     footer.setGravity(Gravity.BOTTOM);
-    footer.addView(badges, lp(-2, 36));
-    footer.addView(new View(this), new LinearLayout.LayoutParams(0, 1, 1));
+    footer.addView(badges, new LinearLayout.LayoutParams(0, d(36), 1));
     facts.addView(footer, lp(-1, 36));
     playlistToolbar(footer);
     body.addView(hero, lp(-1, 172));
@@ -1623,7 +1652,7 @@ public class MainActivity extends Activity {
                     - stageParams.leftMargin
                     - stageParams.rightMargin)
                 / density
-            : getResources().getDisplayMetrics().widthPixels / density - navTileSize - 48;
+            : getResources().getDisplayMetrics().widthPixels / density - Math.max(88, navTileSize) - 48;
     available -= 56;
     gridColumns = Math.max(1, (int) ((available + 16) / 196));
     int cardWidth =
@@ -1634,9 +1663,8 @@ public class MainActivity extends Activity {
         label(
             recommended
                 ? tr("推荐歌单")
-                : items.length()
-                    + tr(" 个")
-                    + (kind.equals("album") ? tr("专辑") : kind.equals("artist") ? tr("歌手") : tr("播放列表")),
+                : TvLanguage.quantity(items.length(), kind.equals("album") ? " 张专辑"
+                    : kind.equals("artist") ? " 位艺人" : " 个播放列表"),
             22,
             TEXT);
     heading(count);
@@ -1684,15 +1712,12 @@ public class MainActivity extends Activity {
       card.addView(title, lp(-1, compact ? 54 : 28));
       String metadata =
           kind.equals("playlist")
-              ? (item.optLong("trackCount") > 0 ? item.optLong("trackCount") + tr(" 首曲目") : tr("歌单"))
+              ? (item.optLong("trackCount") > 0 ? TvLanguage.quantity(item.optLong("trackCount"), " 首曲目") : tr("歌单"))
                   + " · "
                   + MusicData.time((int) item.optLong("duration"))
               : kind.equals("album") ? tr("专辑") : tr("歌手");
       TextView details = label(metadata, 13, MUTED);
-      if (compact) {
-        details.setSingleLine(true);
-        details.setEllipsize(TextUtils.TruncateAt.END);
-      }
+      fitLabel(details, 13);
       card.addView(details, lp(-1, 20));
       String key = "entity:" + item.optLong("id");
       itemPositions.put(key, i);
@@ -1796,7 +1821,7 @@ public class MainActivity extends Activity {
             - (tabs.getVisibility() == View.VISIBLE ? 48 : 0)
             - (header.getVisibility() == View.VISIBLE ? 44 : 0)
             - (curatedHero.getVisibility() == View.VISIBLE ? 140 : 0)
-            - (status.getVisibility() == View.VISIBLE ? 26 : 0));
+            - (status.getVisibility() == View.VISIBLE ? 42 : 0));
   }
 
   private int pageStart(int count, int capacity) {
@@ -2052,7 +2077,8 @@ public class MainActivity extends Activity {
       TextView name = label(names[i], 15, TEXT);
       heading(name);
       name.setPadding(d(12), 0, 0, 0);
-      cell.addView(name);
+      fitLabel(name, 15);
+      cell.addView(name, new LinearLayout.LayoutParams(0, -2, 1));
       head.addView(cell, new LinearLayout.LayoutParams(0, -1, weights[i]));
       if (names[i].equals(tr("艺人")) && !prefs().getBoolean("show_artist_column", true))
         cell.setVisibility(View.GONE);
@@ -2195,7 +2221,7 @@ public class MainActivity extends Activity {
     }
     displayedItems = total;
     addSidePager(songs.length());
-    TvUi.setText(subtitle, songs.length() + tr(" 首歌曲"));
+    TvUi.setText(subtitle, TvLanguage.quantity(songs.length(), " 首歌曲"));
   }
 
   private void play(JSONArray songs, int at) {
@@ -2331,6 +2357,7 @@ public class MainActivity extends Activity {
       text.addView(title);
       TextView artist = label(MusicData.artist(song), 12, MUTED);
       artist.setSingleLine();
+      artist.setEllipsize(TextUtils.TruncateAt.END);
       text.addView(artist);
       row.addView(favoriteMark(song, 18), lp(24, 26));
       row.addView(label(MusicData.time((int) song.optLong("dt")), 12, MUTED), lp(44, -2));
@@ -2361,8 +2388,8 @@ public class MainActivity extends Activity {
             "search:all");
     songs.addView(all, lp(-1, 38));
     contentRow = Math.min(7, current.items.length()) + 2;
-    entityStrip(tr("专辑"), albums, "album");
-    entityStrip(tr("歌手"), artists, "artist");
+    entityStrip(tr("所有专辑"), albums, "album");
+    entityStrip(tr("所有歌手"), artists, "artist");
   }
 
   private void entityStrip(String title, JSONArray entities, String kind) {
@@ -2814,10 +2841,12 @@ public class MainActivity extends Activity {
             0,
             0,
             "queue:clear");
-    tabs.addView(clear, lp(130, 42));
+    fitLabel(clear, 17);
+    tabs.addView(clear, lp(184, 40));
     margin(clear, 8, 0);
     Button mode = action(s.modeLabel(), s::cycleMode, 0, 1, "queue:mode");
-    tabs.addView(mode, lp(130, 42));
+    fitLabel(mode, 17);
+    tabs.addView(mode, lp(184, 40));
     scroll();
     addSongRows(s.queue(), true);
   }
@@ -3672,7 +3701,8 @@ public class MainActivity extends Activity {
     focus.add(add, FocusRouter.CONTENT, contentRow++, 0, "settings:add-folder");
     add.setContentDescription(tr("添加文件夹"));
     add.setOnClickListener(v -> addLibraryFolder());
-    card.addView(header, lp(-1, 70));
+    header.setMinimumHeight(d(70));
+    card.addView(header, lp(-1, -2));
     settingsDivider(card);
     JSONArray folders = MusicData.array(prefs().getString("library_folders", "[]"));
     if (folders.length() == 0) {
@@ -3687,7 +3717,8 @@ public class MainActivity extends Activity {
       TextView emptyDescription = label(tr("添加用于扫描音乐文件的文件夹。"), 15, MUTED);
       emptyDescription.setGravity(Gravity.CENTER);
       empty.addView(emptyDescription);
-      card.addView(empty, lp(-1, 148));
+      empty.setMinimumHeight(d(148));
+      card.addView(empty, lp(-1, -2));
     } else {
       for (int i = 0; i < folders.length(); i++) {
         final String path = folders.optString(i);
@@ -3792,6 +3823,7 @@ public class MainActivity extends Activity {
       TextView name = label(entry.optString("name"), 14, TEXT);
       name.setGravity(Gravity.CENTER);
       name.setMaxLines(2);
+      name.setEllipsize(TextUtils.TruncateAt.END);
       tile.addView(name, lp(-1, 36));
       LinearLayout.LayoutParams cell = new LinearLayout.LayoutParams(0, d(86), 1);
       cell.setMargins(d(4), d(4), d(4), d(4));
@@ -3811,15 +3843,14 @@ public class MainActivity extends Activity {
       grid.addView(empty, lp(-1, 100));
     }
     LinearLayout actions = row(this);
-    actions.setGravity(Gravity.RIGHT);
-    actions.setPadding(d(4), d(12), d(4), d(4));
-    panel.addView(actions, lp(-1, 60));
+    actions.setPadding(0, d(12), 0, 0);
+    panel.addView(actions, lp(-1, -2));
     Button up = button(this, path.equals("/storage") ? tr("取消") : tr("上一级"), () -> {
       dialog.dismiss();
       if (!path.equals("/storage")) chooseLibraryFolder(parent);
     });
     up.setId(View.generateViewId());
-    actions.addView(up, lp(112, 42));
+    addDialogAction(actions, up, 144);
     Button add = button(this, tr("添加此文件夹"), () -> {
       JSONArray roots = MusicData.array(prefs().getString("library_folders", "[]"));
       for (int i = 0; i < roots.length(); i++) if (path.equals(roots.optString(i))) {
@@ -3831,7 +3862,7 @@ public class MainActivity extends Activity {
       render();
     });
     add.setId(View.generateViewId());
-    if (!path.equals("/storage")) { LinearLayout.LayoutParams addParams = lp(150, 42); addParams.leftMargin = d(8); actions.addView(add, addParams); }
+    if (!path.equals("/storage")) addDialogAction(actions, add, 210);
     up.setNextFocusRightId(path.equals("/storage") ? up.getId() : add.getId());
     add.setNextFocusLeftId(up.getId());
     for (int i = 0; i < folders.size(); i++) {
@@ -4021,7 +4052,7 @@ public class MainActivity extends Activity {
 
   private void appearance() {
     String[] languages = {tr("跟随系统"), "简体中文", "English", "日本語"};
-    int language = prefs().getInt("language", 0);
+    int language = TvLanguage.preference(prefs().getInt("language", 0));
     descriptiveSetting(
         tr("选择首选语言"), "简体中文 / English / 日本語", languages[language],
         () -> choice(tr("选择首选语言"), languages, language, n -> {
@@ -4184,14 +4215,13 @@ public class MainActivity extends Activity {
     LinearLayout text = column(this);
     text.setPadding(d(12), 0, 0, 0);
     block.addView(text, new LinearLayout.LayoutParams(0, -2, 1));
-    text.addView(label(title, 18, TEXT), lp(-1, 28));
+    text.addView(label(title, 18, TEXT), lp(-1, -2));
     if (!description.isEmpty()) {
       TextView detail = label(description, 14, MUTED);
       detail.setPadding(0, 0, 0, d(8));
       text.addView(detail, lp(-1, -2));
     }
-    LinearLayout choices = row(this);
-    text.addView(choices, lp(-1, 42));
+    LinearLayout choices = scrollingControls(text, 42);
     for (int i = 0; i < options.length; i++) {
       final int at = i;
       Button chip =
@@ -4204,6 +4234,7 @@ public class MainActivity extends Activity {
               contentRow,
               i,
               "chip:" + title + ":" + i);
+      chip.setSingleLine();
       chip.setTextSize(14 * TvUi.SCALE);
       chip.setPadding(d(13), 0, d(13), 0);
       chip.setTextColor(i == selected ? MANTLE : TEXT);
@@ -4288,7 +4319,8 @@ public class MainActivity extends Activity {
     row.addView(valueBox, new LinearLayout.LayoutParams(optionWidth, d(40)));
     if (settingGroup == null) settingsCard();
     if (settingGroup.getChildCount() > 0) settingsDivider(settingGroup);
-    settingGroup.addView(row, lp(-1, description.isEmpty() ? 74 : 80));
+    row.setMinimumHeight(d(description.isEmpty() ? 74 : 80));
+    settingGroup.addView(row, lp(-1, -2));
     focus.add(row, FocusRouter.CONTENT, contentRow++, 0, "setting:" + title);
     row.setOnClickListener(
         v -> {
@@ -4545,7 +4577,7 @@ public class MainActivity extends Activity {
     }
     TextView intro = label(tr("连接账号以使用个性化推荐、收藏和播放权限"), 16, MUTED);
     intro.setPadding(0, 0, 0, d(12)); card.addView(intro);
-    LinearLayout methods = row(this); card.addView(methods, lp(-1, 44));
+    LinearLayout methods = scrollingControls(card, 44);
     String[] labels = {tr("手机号"), tr("邮箱"), tr("二维码")}, icons = {"call", "mail", "qr_code"};
     for (int i = 0; i < labels.length; i++) {
       final int at = i;
@@ -4750,6 +4782,7 @@ public class MainActivity extends Activity {
       if (button != null) {
         button.setTypeface(TvUi.font);
         button.setTextSize(18 * TvUi.SCALE);
+        fitLabel(button, 18);
         button.setTextColor(TEXT);
         button.setAllCaps(false);
         button.setBackground(TvUi.focus(this, true));
@@ -4812,6 +4845,7 @@ public class MainActivity extends Activity {
       option.setId(View.generateViewId());
       TextView text = label(options[i], 17, i == selected ? ACCENT : TEXT);
       text.setSingleLine();
+      text.setEllipsize(TextUtils.TruncateAt.END);
       option.addView(text);
       width = Math.max(width, (int) Math.ceil(text.getPaint().measureText(options[i])) + d(32));
       entries.addView(option, lp(-1, 44));
@@ -4925,20 +4959,18 @@ public class MainActivity extends Activity {
     words.addView(bodyText, lp(-1, -2));
     panel.addView(scroll, lp(-1, -2));
     LinearLayout actions = row(this);
-    actions.setGravity(Gravity.RIGHT);
-    actions.setPadding(d(4), d(18), d(4), d(4));
-    panel.addView(actions, lp(-1, 64));
+    actions.setPadding(0, d(18), 0, 0);
+    panel.addView(actions, lp(-1, -2));
     Button close = button(this, confirmAction == null ? tr("知道了") : tr("取消"), dialog::dismiss);
     close.setId(View.generateViewId());
     close.setBackground(TvUi.focus(this, false));
-    actions.addView(close, lp(112, 42));
+    addDialogAction(actions, close, 144);
     Button accept = null;
     if (confirmAction != null) {
       accept = button(this, tr("确定"), () -> { dialog.dismiss(); handler.post(confirmAction); });
       accept.setId(View.generateViewId());
       accept.setBackground(TvUi.focus(this, false));
-      LinearLayout.LayoutParams acceptParams = lp(112, 42); acceptParams.leftMargin = d(12);
-      actions.addView(accept, acceptParams);
+      addDialogAction(actions, accept, 144);
       close.setNextFocusRightId(accept.getId()); accept.setNextFocusLeftId(close.getId());
     }
     for (int i = 0; i < actions.getChildCount(); i++) {
@@ -5500,7 +5532,8 @@ public class MainActivity extends Activity {
       words.addView(label(names[i], 19, TEXT));
       words.addView(label(notes[i], 14, MUTED));
       action.addView(words, new LinearLayout.LayoutParams(0, -2, 1));
-      panel.addView(action, lp(-1, 70));
+      action.setMinimumHeight(d(70));
+      panel.addView(action, lp(-1, -2));
       actions.add(action);
       action.setContentDescription(names[i]);
       action.setOnClickListener(v -> {

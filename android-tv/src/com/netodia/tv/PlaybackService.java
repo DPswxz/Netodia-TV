@@ -120,11 +120,20 @@ public class PlaybackService extends Service {
             new Intent(this, MainActivity.class),
             PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE));
     session.setActive(true);
+    refreshLanguage();
+    main.post(tick);
+  }
+
+  private String channelName;
+
+  private void refreshLanguage() {
+    String translated = tr("音乐播放");
+    if (translated.equals(channelName)) return;
+    channelName = translated;
     ((NotificationManager) getSystemService(NOTIFICATION_SERVICE))
         .createNotificationChannel(
-            new NotificationChannel("playback", tr("音乐播放"), NotificationManager.IMPORTANCE_LOW));
+            new NotificationChannel("playback", channelName, NotificationManager.IMPORTANCE_LOW));
     publish(true);
-    main.post(tick);
   }
 
   public void observe(Runnable listener) {
@@ -692,7 +701,8 @@ public class PlaybackService extends Service {
   public int onStartCommand(Intent intent, int flags, int id) {
     if (intent != null) {
       String action = intent.getAction();
-      if ("toggle".equals(action)) toggle();
+      if (action == null) refreshLanguage();
+      else if ("toggle".equals(action)) toggle();
       else if ("next".equals(action)) next(false);
       else if ("previous".equals(action)) previous();
     }

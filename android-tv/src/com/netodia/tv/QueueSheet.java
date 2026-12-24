@@ -99,7 +99,8 @@ final class QueueSheet {
     clearButton.setTextSize(13 * SCALE);
     clearButton.setPadding(d(12), 0, d(12), 0);
     clearButton.setBackground(focus(host, true));
-    header.addView(clearButton, lp(94, 36));
+    fitLabel(clearButton, 13);
+    header.addView(clearButton, lp(160, 36));
     Button close = icon("close", tr("关闭队列"), this::dismiss);
     header.addView(close, lp(32, 36));
     View line = new View(host);
@@ -236,7 +237,7 @@ final class QueueSheet {
     rows.removeAllViews();
     tracks.clear();
     focusedPart = null;
-    setText(count, player.queue().length() + tr(" 首曲目"));
+    setText(count, TvLanguage.quantity(player.queue().length(), " 首曲目"));
     setText(clearButton, selected.isEmpty() ? tr("清空队列") : tr("移除选中(") + selected.size() + ")");
     if (player.queue().length() == 0) {
       TextView empty = text(host, tr("播放队列为空"), 18, MUTED);

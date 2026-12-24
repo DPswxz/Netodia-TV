@@ -10,7 +10,6 @@ import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
 import android.net.Uri;
 import android.provider.Settings;
-import android.view.Gravity;
 import android.view.View;
 import android.view.Window;
 import android.widget.Button;
@@ -46,14 +45,11 @@ final class UpdateDialog extends Dialog {
     status.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
     panel.addView(status);
     LinearLayout buttons = row(host);
-    buttons.setGravity(Gravity.END);
     close = button(host, tr("取消"), this::dismiss);
-    buttons.addView(close, dp(host, 112), dp(host, 46));
+    addDialogAction(buttons, close, 144);
     action = button(host, "", () -> {});
-    LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(dp(host, 196), dp(host, 46));
-    params.leftMargin = dp(host, 12);
-    buttons.addView(action, params);
-    panel.addView(buttons);
+    addDialogAction(buttons, action, 210);
+    panel.addView(buttons, -1, -2);
     setContentView(panel);
     getWindow().setBackgroundDrawableResource(android.R.color.transparent);
     getWindow().setLayout(Math.min(dp(host, 540),
