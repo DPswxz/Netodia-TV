@@ -1,4 +1,4 @@
-# Netodia TV (Android preview)
+# Netodia TV (Android TV)
 
 Native Android TV frontend reusing `netodia-net` and `netodia-core` through a Rust JNI bridge.
 The desktop Slint frontend and desktop audio engine are unchanged. Android MediaPlayer,
@@ -12,7 +12,7 @@ To publish an update, increment the manifest versionCode and versionName, sign w
 
 The [mirror service](updates/) runs as netodia-sync every five minutes using Python 3.11 and systemd. It verifies size and GitHub SHA-256 before replacing the public manifest and retains the previous APK. No GitHub credentials are needed. Run `systemctl start netodia-update.service` to sync immediately, or `journalctl -u netodia-update.service` to inspect failures.
 
-The preview signing key is public. Update authenticity depends on HTTPS and the integrity of the mirror, GitHub repository and release assets. The installer checks the package name, version and signing certificate before handing off to Android.
+The signing key is public. Update authenticity depends on HTTPS and the integrity of the mirror, GitHub repository and release assets. The installer checks the package name, version and signing certificate before handing off to Android.
 
 ## Current TV controls (0.5.49)
 

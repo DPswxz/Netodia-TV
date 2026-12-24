@@ -4,9 +4,9 @@
 
 Netodia TV is an Android TV music player with a native Android interface and the Rust networking and core libraries from [Netodia](https://github.com/HELPMEEADICE/Netodia).
 
-Download the APK and SHA-256 file from [Releases](https://github.com/DPswxz/Netodia-TV/releases). Check the hash before sideloading on Android 8.0 or later with ARMv7 support. The preview signing key is public, so obtain the APK directly from this repository.
+Download the APK and SHA-256 file from [the latest stable release](https://github.com/DPswxz/Netodia-TV/releases/latest). Check the hash before sideloading on Android 8.0 or later with ARMv7 support. The signing key is public, so obtain the APK directly from this repository.
 
-From 0.5.47-tv onward, open **Settings → About → Check for updates** to download new builds, including previews. Starting with 0.5.48-tv, updates use dpswxz.com first and fall back to GitHub Releases. Sideload once if upgrading from an older build. If prompted, allow installs from Netodia TV, then return and select **Continue install**.
+From 0.5.47-tv onward, open **Settings → About → Check for updates** to download updates. Starting with 0.5.48-tv, updates use dpswxz.com first and fall back to GitHub Releases. Sideload once if upgrading from an older build. If prompted, allow installs from Netodia TV, then return and select **Continue install**.
 
 Choose **Settings → Interface → Language** (设置 → 界面 → 选择首选语言) to switch between English, Simplified Chinese, Japanese and the system default. Chinese and Japanese locales use their respective languages. Other locales use English. Song titles, lyrics and service content retain their original language.
 
