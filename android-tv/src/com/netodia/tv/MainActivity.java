@@ -1291,7 +1291,7 @@ public class MainActivity extends Activity {
     };
     if (items.length() == 0 && !current.loaded) return;
     if (items.length() == 0) {
-      TextView none = label(tr("尚无") + (current.type.equals("favorites") ? tr("收藏") : tr("播放记录")), 15, MUTED);
+      TextView none = label(current.type.equals("favorites") ? tr("尚无收藏") : tr("尚无播放记录"), 15, MUTED);
       none.setPadding(0, d(8), 0, 0);
       facts.removeView(chips);
       facts.addView(none);
@@ -4013,10 +4013,10 @@ public class MainActivity extends Activity {
   }
 
   private void appearance() {
-    String[] languages = {tr("跟随系统"), "简体中文", "English"};
+    String[] languages = {tr("跟随系统"), "简体中文", "English", "日本語"};
     int language = prefs().getInt("language", 0);
     descriptiveSetting(
-        tr("选择首选语言"), "简体中文 / English", languages[language],
+        tr("选择首选语言"), "简体中文 / English / 日本語", languages[language],
         () -> choice(tr("选择首选语言"), languages, language, n -> {
           if (n == language) return;
           prefs().edit().putInt("language", n).apply();

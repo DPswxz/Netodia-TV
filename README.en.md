@@ -8,7 +8,7 @@ Download the APK and SHA-256 file from [Releases](https://github.com/DPswxz/Neto
 
 From 0.5.47-tv onward, open **Settings → About → Check for updates** to download new builds, including previews. Starting with 0.5.48-tv, updates use dpswxz.com first and fall back to GitHub Releases. Sideload once if upgrading from an older build. If prompted, allow installs from Netodia TV, then return and select **Continue install**.
 
-Choose **Settings → Interface → Language** (设置 → 界面 → 选择首选语言) to switch between English, Simplified Chinese and the system default. Chinese locales use Simplified Chinese. Other locales use English. Song titles, lyrics and service content retain their original language.
+Choose **Settings → Interface → Language** (设置 → 界面 → 选择首选语言) to switch between English, Simplified Chinese, Japanese and the system default. Chinese and Japanese locales use their respective languages. Other locales use English. Song titles, lyrics and service content retain their original language.
 
 ## Changes since the fork
 

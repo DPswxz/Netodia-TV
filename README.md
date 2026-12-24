@@ -8,7 +8,7 @@
 
 从 0.5.47-tv 起，在 **设置 → 关于 → 检查更新** 中可下载新版（含预览版）。0.5.48-tv 起优先从 dpswxz.com 下载，连接失败时使用 GitHub Releases。旧版需先手动覆盖安装一次。首次更新时，按电视提示允许 Netodia TV 安装应用，返回后选择「继续安装」。
 
-在 **设置 → 界面 → 选择首选语言** 中可选择跟随系统、简体中文或 English。跟随系统时，中文系统显示简体中文，其他系统显示英文。
+在 **设置 → 界面 → 选择首选语言** 中可选择跟随系统、简体中文、English 或日本語。跟随系统时，中文系统显示简体中文，日语系统显示日语，其他系统显示英文。
 
 基于 [Netodia](https://github.com/HELPMEEADICE/Netodia) 的 Android TV 移植版，保留原项目源码与署名，电视端使用原生 Android 界面，复用 Rust 网络和核心模块。
 
@@ -50,7 +50,7 @@ Download the APK and SHA-256 file from [Releases](https://github.com/DPswxz/Neto
 
 From 0.5.47-tv onward, open **Settings → About → Check for updates** to download new builds, including previews. Starting with 0.5.48-tv, updates use dpswxz.com first and fall back to GitHub Releases. Sideload once if upgrading from an older build. If prompted, allow installs from Netodia TV, then return and select **Continue install**.
 
-Choose **Settings → Interface → Language** (设置 → 界面 → 选择首选语言) to switch between English, Simplified Chinese and the system default. Chinese locales use Simplified Chinese. Other locales use English. Song titles, lyrics and service content retain their original language.
+Choose **Settings → Interface → Language** (设置 → 界面 → 选择首选语言) to switch between English, Simplified Chinese, Japanese and the system default. Chinese and Japanese locales use their respective languages. Other locales use English. Song titles, lyrics and service content retain their original language.
 
 ### Changes since the fork
 

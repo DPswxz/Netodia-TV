@@ -14,9 +14,9 @@ The [mirror service](updates/) runs as netodia-sync every five minutes using Pyt
 
 The preview signing key is public. Update authenticity depends on HTTPS and the integrity of the mirror, GitHub repository and release assets. The installer checks the package name, version and signing certificate before handing off to Android.
 
-## Current TV controls (0.5.48)
+## Current TV controls (0.5.49)
 
-- Settings → Interface → Language selects English, Simplified Chinese or the system default. Settings → About → License displays the bundled copyright notice and AGPL.
+- Settings → Interface → Language selects English, Simplified Chinese, Japanese or the system default. Settings → About → License displays the bundled copyright notice and AGPL.
 
 - The current account card is retained. One Other Accounts card contains Add Account and saved accounts with Switch and Exit actions.
 - Each account keeps its own local session; switches validate the saved session and restore the previous one on failure.
