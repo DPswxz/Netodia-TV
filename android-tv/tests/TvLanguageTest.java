@@ -13,7 +13,8 @@ public final class TvLanguageTest {
     TvLanguage.select(2);
     expect("设置", "Settings");
     expect("选择首选语言", "Language");
-    expect("确定：打开或播放\n", "OK:Open or play\n");
+    expect("电视版作者：DPswxz", "TV port by DPswxz");
+    expect("菜单", "Menu");
     expect("player:循环模式", "player:" + TvLanguage.tr("循环模式"));
     expect("player:播放 / 暂停", "player:" + TvLanguage.tr("播放 / 暂停"));
     Locale.setDefault(Locale.US);
@@ -25,7 +26,8 @@ public final class TvLanguageTest {
     expect("设置", "設定");
     expect("选择首选语言", "言語");
     expect("检查更新", "更新を確認");
-    expect("确定：打开或播放\n", "決定：開く、または再生\n");
+    expect("电视版作者：DPswxz", "テレビ版の作者：DPswxz");
+    expect("菜单", "メニュー");
     TvLanguage.select(2);
     expect("设置", "Settings");
     TvLanguage.select(1);

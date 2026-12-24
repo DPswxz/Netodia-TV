@@ -3478,6 +3478,7 @@ public class MainActivity extends Activity {
     body.setPadding(d(72), 0, d(72), d(24));
     section(tr("关于"));
     LinearLayout card = settingsCard();
+    aboutItem(card, "waving_hand", tr("欢迎指南"), tr("查看电视上的导航、播放和歌词操作。"), tr("显示"), this::remoteHelp);
     aboutItem(card, "info", "Netodia TV", tr("版本 ") + appVersion(), tr("检查更新"), () -> {
       View origin = getCurrentFocus();
       UpdateDialog dialog = new UpdateDialog(this, appVersion());
@@ -3488,6 +3489,13 @@ public class MainActivity extends Activity {
       });
       dialog.show();
     });
+    aboutItem(
+        card,
+        "person",
+        tr("电视版作者：DPswxz"),
+        "DPswxz / Netodia-TV",
+        "GitHub",
+        () -> openProjectLink("https://github.com/DPswxz/Netodia-TV"));
     aboutItem(
         card,
         "person",
@@ -3503,7 +3511,6 @@ public class MainActivity extends Activity {
         "GitHub",
         () -> openProjectLink("https://github.com/KenanSalar/Tunebirch"));
     aboutItem(card, "balance", tr("许可证"), "AGPL-3.0-or-later", tr("查看"), this::showLicense);
-    aboutItem(card, "waving_hand", tr("欢迎指南"), tr("查看电视上的导航、播放和歌词操作。"), tr("显示"), this::remoteHelp);
     if (card.getChildCount() == 0) card.setVisibility(View.GONE);
     section(tr("诊断"));
     LinearLayout diagnostics = settingsCard();
@@ -4911,32 +4918,11 @@ public class MainActivity extends Activity {
     scroll.setOverScrollMode(View.OVER_SCROLL_NEVER);
     LinearLayout words = column(this);
     scroll.addView(words);
-    if (title.equals(tr("遥控器操作"))) {
-      for (String line : message.split("\n")) {
-        int colon = Math.max(line.indexOf('：'), line.indexOf(':'));
-        if (colon < 0) {
-          TextView note = label(line, 14, MUTED);
-          note.setPadding(0, d(10), 0, d(4));
-          words.addView(note);
-          continue;
-        }
-        LinearLayout instruction = row(this);
-        instruction.setGravity(Gravity.TOP);
-        instruction.setPadding(0, d(8), 0, d(8));
-        TextView key = label(line.substring(0, colon), 16, TEXT);
-        instruction.addView(key, lp(140, -2));
-        TextView description = label(line.substring(colon + 1), 16, MUTED);
-        description.setLineSpacing(d(3), 1);
-        instruction.addView(description, new LinearLayout.LayoutParams(0, -2, 1));
-        words.addView(instruction, lp(-1, -2));
-      }
-    } else {
-      TextView bodyText = label(message, 18, MUTED);
-      bodyText.setTextIsSelectable(false);
-      bodyText.setLineSpacing(d(6), 1);
-      bodyText.setPadding(0, d(2), 0, d(8));
-      words.addView(bodyText, lp(-1, -2));
-    }
+    TextView bodyText = label(message, 18, MUTED);
+    bodyText.setTextIsSelectable(false);
+    bodyText.setLineSpacing(d(6), 1);
+    bodyText.setPadding(0, d(2), 0, d(8));
+    words.addView(bodyText, lp(-1, -2));
     panel.addView(scroll, lp(-1, -2));
     LinearLayout actions = row(this);
     actions.setGravity(Gravity.RIGHT);
@@ -5252,16 +5238,14 @@ public class MainActivity extends Activity {
   }
 
   private void remoteHelp() {
-    info(
-        tr("遥控器操作"),
-        tr("上下左右：在侧栏、卡片、歌曲和播放栏之间移动\n")
-            + tr("确定：打开或播放\n")
-            + tr("长按确定 / 菜单：歌曲操作与队列管理\n")
-            + tr("返回：关闭弹窗、返回上级并恢复焦点\n")
-            + tr("进度条：确定后左右快退 / 快进，确定或返回退出调整\n")
-            + tr("歌词区：上下选择歌词，确定定位到所选句\n")
-            + tr("播放键：播放 / 暂停；切歌键：上一首 / 下一首\n")
-            + tr("上下键可离开进度条和歌词区，避免焦点被困住。"));
+    View origin = getCurrentFocus();
+    RemoteGuide guide = new RemoteGuide(this);
+    modal = guide;
+    guide.setOnDismissListener(d -> {
+      if (modal == guide) modal = null;
+      if (!destroyed && origin != null && origin.isAttachedToWindow()) origin.requestFocus();
+    });
+    guide.show();
   }
 
   private final Runnable attachService =
